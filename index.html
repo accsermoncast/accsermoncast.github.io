@@ -540,17 +540,18 @@ function paint(el,sl){
   {const k=slides.indexOf(sl),nx=k>=0?slides[k+1]:null,fin=!blank&&!cv&&k>=0&&slides.length>1&&(!nx||sid(nx)!==sid(sl)||nx.cover);
    el._f.style.cssText="position:absolute;left:50%;bottom:"+Math.round(H0*.035)+"px;transform:translateX(-50%);z-index:2;pointer-events:none;font:800 "+Math.round(H0*.042)+"px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.25em;color:#fff;background:rgba(220,38,38,.88);padding:"+Math.round(H0*.012)+"px "+Math.round(H0*.035)+"px "+Math.round(H0*.012)+"px "+Math.round(H0*.045)+"px;border-radius:999px;box-shadow:0 .4cqh 1.6cqh rgba(0,0,0,.35);display:"+(fin?"block":"none")+";animation:"+(fin?"accGlow 2.2s ease-in-out .8s infinite":"none");
    if(fin)el.style.paddingBottom=Math.round(H0*.13)+"px"}
-  if(cv&&sl.vs){t.textContent="";const H=el.clientHeight||1,F="'Plus Jakarta Sans','Montserrat',system-ui,sans-serif",h=d.createElement("div");h.textContent="ÉCRITURES LUES";
-      h.style.cssText="font:800 "+Math.round(H*.075)+"px "+F+";letter-spacing:.06em;line-height:1.15";t.appendChild(h);const rl=d.createElement("div");rl.style.cssText="width:22%;margin:"+Math.round(H*.02)+"px auto "+Math.round(H*.035)+"px;border-top:"+Math.max(2,Math.round(H*.005))+"px solid currentColor;opacity:.8";t.appendChild(rl);
-      sl.vs.forEach((v,i)=>{const b=d.createElement("div");b.style.cssText="margin:"+(i?Math.round(H*.03):0)+"px 0 0";
-        if(v.t){const x=d.createElement("div");x.textContent="« "+v.t+" »";x.style.cssText="line-height:1.32";b.append(x)}
-        const r=d.createElement("div");r.textContent=v.ref+(v.part?" (suite)":"");r.style.cssText="font:800 "+Math.round(H*(v.t?.045:.07))+"px "+F+";margin-top:"+(v.t?Math.round(H*.008):0)+"px;letter-spacing:.02em;line-height:1.2";b.append(r);t.appendChild(b)});
-      el.style.padding=Math.round(H*.07)+"px "+Math.round(H*.2)+"px "+Math.round(H*.1)+"px"}
-  if(cv&&sl.sal){t.textContent="";const H=el.clientHeight||1,F="'Plus Jakarta Sans','Montserrat',system-ui,sans-serif",h=d.createElement("div");h.textContent="SALUTATIONS FRATERNELLES";
-      h.style.cssText="font:800 "+Math.round(H*.075)+"px "+F+";letter-spacing:.06em;line-height:1.15";t.appendChild(h);const r=d.createElement("div");r.style.cssText="width:22%;margin:"+Math.round(H*.022)+"px auto "+Math.round(H*.03)+"px;border-top:"+Math.max(2,Math.round(H*.005))+"px solid currentColor;opacity:.8";t.appendChild(r);
-      sl.sal.forEach(p=>{const b=d.createElement("div");b.style.cssText="margin:"+Math.round(H*.024)+"px 0;font:800 "+Math.round(H*.06)+"px "+F+";line-height:1.2";b.append(p.n);
-        if(p.w){const w=d.createElement("span");w.textContent=" ("+p.w+")";w.style.cssText="font-weight:500;opacity:.9";b.append(w)}t.appendChild(b)});
-      el.style.padding=Math.round(H*.07)+"px "+Math.round(H*.12)+"px "+Math.round(H*.1)+"px"}
+  if(cv&&(sl.vs||sl.sal)){const H=el.clientHeight||1,F="'Plus Jakarta Sans','Montserrat',system-ui,sans-serif";
+      el.style.padding=Math.round(H*.07)+"px "+Math.round(H*(sl.vs?.2:.12))+"px "+Math.round(H*.1)+"px";
+      const head=(kk,txt)=>{const h=d.createElement("div");h.textContent=txt;h.style.cssText="font:800 "+Math.round(H*.075*kk)+"px "+F+";letter-spacing:.06em;line-height:1.15";t.appendChild(h);
+        const r=d.createElement("div");r.style.cssText="width:22%;margin:"+Math.round(H*.02*kk)+"px auto "+Math.round(H*.035*kk)+"px;border-top:"+Math.max(2,Math.round(H*.005*kk))+"px solid currentColor;opacity:.8";t.appendChild(r)};
+      const build=kk=>{t.textContent="";
+        if(sl.vs){head(kk,"ÉCRITURES LUES");sl.vs.forEach((v,i)=>{const b=d.createElement("div");b.style.cssText="margin:"+(i?Math.round(H*.03*kk):0)+"px 0 0";
+            if(v.t){const x=d.createElement("div");x.textContent="« "+v.t+" »";x.style.cssText="font-size:"+Math.round(H*.058*kk)+"px;line-height:1.32";b.append(x)}
+            const r=d.createElement("div");r.textContent=v.ref+(v.part?" (suite)":"");r.style.cssText="font:800 "+Math.round(H*(v.t?.045:.07)*kk)+"px "+F+";margin-top:"+(v.t?Math.round(H*.008*kk):0)+"px;letter-spacing:.02em;line-height:1.2";b.append(r);t.appendChild(b)})}
+        else{head(kk,"SALUTATIONS FRATERNELLES");sl.sal.forEach(p=>{const b=d.createElement("div");b.style.cssText="margin:"+Math.round(H*.024*kk)+"px 0;font:800 "+Math.round(H*.06*kk)+"px "+F+";line-height:1.2";b.append(p.n);
+            if(p.w){const w=d.createElement("span");w.textContent=" ("+p.w+")";w.style.cssText="font-weight:500;opacity:.9";b.append(w)}t.appendChild(b)})}};
+      let kk=KSZ();build(kk);const cs0=d.defaultView.getComputedStyle(el),av=el.clientHeight-parseFloat(cs0.paddingTop)-parseFloat(cs0.paddingBottom);let g=0;
+      while(t.scrollHeight>av*.97&&kk>.35&&g++<30){kk*=.92;build(kk)}}
   if(cov){t.textContent="";const ls=text.split("\n").map(x=>x.trim()).filter(Boolean);ls.forEach((x,i)=>{const e=d.createElement("div");e.textContent=x;
       e.style.cssText=i===0?"font-size:1.45em;font-weight:800;line-height:1.12;letter-spacing:.01em;margin-bottom:.4em":(i===ls.length-1&&ls.length>1?"font-size:.72em;font-style:italic;margin-top:.7em;opacity:.95":"font-size:.78em;margin-top:.18em;opacity:.95");
       t.appendChild(e);if(i===0&&ls.length>1){const r=d.createElement("div");r.style.cssText="width:26%;margin:0 auto .55em;border-top:.07em solid currentColor;opacity:.75";t.appendChild(r)}});
@@ -563,10 +564,12 @@ function paint(el,sl){
   {const on=!blank&&$("dte").checked&&!!(sl.vs||sl.sal),z=el._dt;z.textContent=on?cap(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})):"";
    z.style.cssText="position:absolute;left:0;right:0;text-align:center;bottom:"+Math.round(H0*.035)+"px;z-index:2;pointer-events:none;font:800 "+Math.max(10,Math.round(H0*.036))+"px 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;opacity:.85;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,.45);display:"+(on?"block":"none");
    if(on){const pb=el.style.paddingBottom.endsWith("px")?parseFloat(el.style.paddingBottom):0;if(pb<H0*.095)el.style.paddingBottom=Math.round(H0*.095)+"px"}}
-  const cs=d.defaultView.getComputedStyle(el),avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if($("fit").checked&&!sl.sal)while(t.scrollHeight>avail*.96&&fs>1.5){fs-=.3;sz()}
+  const cs=d.defaultView.getComputedStyle(el),avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if($("fit").checked&&!sl.sal&&!sl.vs)while(t.scrollHeight>avail*.96&&fs>1.5){fs-=.3;sz()}
 }
 /* longueur maximale d’une diapo : le réglage « Longueur », réduit automatiquement quand le texte est grand
    (les paragraphes gardent leur numéro du PDF ; un long paragraphe passe simplement sur plus de diapos) */
+function KSZ(){return Math.max(.5,Math.min(3.2,(+$("size").value||7)/7))}
+function nPer(kind){const k=KSZ();return kind==="sal"?Math.max(1,Math.min(4,Math.floor((.83-.146*k)/(.12*k)))):Math.max(1,Math.min(3,Math.floor((.83-.146*k)/(.115*k))))}
 function maxChars(){const nb=+$("nb").value,f=Math.max(3,+$("size").value),el=$("prev"),H=el.clientHeight||450,W=el.clientWidth||800,lg=$("logo").checked;
   const ch=H-(lg?H*.25:H*.11)-H*.04,cw=W*.92,fpx=f/100*ch,lines=Math.max(1,Math.floor(ch*.97/(fpx*1.3))),cpl=Math.max(4,Math.floor(cw/(fpx*.47)));
   return Math.max(10,Math.min(nb,Math.floor(lines*cpl*.88)))}
@@ -770,7 +773,7 @@ let SZT=null,SZM=0;
 function recutKeep(){const s=slides[cur],lab=s&&s.lab,sid0=s?sid(s):null,fr=s&&s.parts?((s.part||1)-1)/s.parts:0,wasCover=s&&s.cover;cut();
   if(!s)return;let ix=-1;if(wasCover)ix=slides.findIndex(x=>x.cover&&sid(x)===sid0);else if(lab){const L=slides.map((x,i)=>[x,i]).filter(([x])=>x.lab===lab&&sid(x)===sid0);if(L.length)ix=L[Math.min(L.length-1,Math.floor(fr*L.length))][1]}
   if(ix>=0)go(ix)}
-$("size").addEventListener("input",()=>{clearTimeout(SZT);SZT=setTimeout(()=>{const m=maxChars();if(m!==SZM){SZM=m;if(slides.length&&(rb||pages.length||CURSRC))recutKeep()}},250)});
+$("size").addEventListener("input",()=>{clearTimeout(SZT);SZT=setTimeout(()=>{const m=maxChars()+"|"+nPer("sal")+"|"+nPer("vs");if(m!==SZM){SZM=m;if(slides.length&&(rb||pages.length||CURSRC))recutKeep()}else show()},250)});
 $("nb").oninput=()=>{if(!okLose()){$("nb").value=pNb;$("nbv").textContent=pNb;return}pNb=$("nb").value;$("nbv").textContent=pNb;saveState();cut()};
 const SET=["font","size","color","align","bold","shadow","fit","dim","ttl","lab","logo","bga","dte","mode","nb"];
 function getSet(){const o={bg:S.bg,fref:S.ref||("c:"+S.bg)};SET.forEach(id=>{const e=$(id);o[id]=e.type==="checkbox"?e.checked:e.value});return o}
@@ -1076,7 +1079,7 @@ function verseSlides(list){const max=maxChars(),out=[];let g=[],len=0;const src0
   const flush=()=>{if(!g.length)return;out.push({t:g.map(v=>(v.t?"« "+v.t+" »\n":"")+v.ref).join("\n\n"),vs:g,lab:"",part:1,parts:1,src:{id:"txt-"+g[0].id,title:g.map(v=>v.ref).join(" · "),code:""}});g=[];len=0};
   list.forEach(v=>{const txt=String(v.text||"").replace(/\s+/g," ").trim(),ch=txt?chunk(txt,max):[""];
     if(ch.length>1){flush();ch.forEach((c,i)=>{g=[{id:v.id,ref:v.ref,t:c,part:i>0}];flush()});return}
-    if(g.length>=3||(g.length&&len+txt.length>max*1.8))flush();g.push({id:v.id,ref:v.ref,t:txt});len+=txt.length});
+    if(g.length>=nPer("vs")||(g.length&&len+txt.length>max*1.8))flush();g.push({id:v.id,ref:v.ref,t:txt});len+=txt.length});
   flush();return out.map((s,i,a)=>({...s,part:i+1,parts:a.length}))}
 function renderVS(){$("vn").textContent=VS.length;const L=$("vlist");L.innerHTML="";if(!VS.length){L.append(el("p","hint","Aucun verset pour l’instant."))}
   VS.forEach((v,i)=>{const d=el("div",""),t=el("div","vt");t.append(el("b","",v.ref),el("small","",v.text||"(sans texte)"));
@@ -1092,7 +1095,7 @@ $("vadd").onclick=()=>addVS(false);$("vaddp").onclick=()=>addVS(true);$("vall").
 $("vclr").onclick=()=>{if(!VS.length||!confirm("Vider la liste des versets ? (ils restent notés dans le calendrier)"))return;VS=[];saveState();renderVS()};
 ["vref","vtext"].forEach(i=>$(i).addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"&&(i==="vref"||e.ctrlKey)){e.preventDefault();if(i==="vref")$("vtext").focus();else addVS(false)}}));
 /* ===== Salutations (4 personnes max par diapositive) ===== */
-function salSlides(list){const out=[];for(let i=0;i<list.length;i+=4){const g=list.slice(i,i+4).map(p=>({n:[p.prenom,p.nom].filter(Boolean).join(" "),w:[p.ville,p.pays].filter(Boolean).join(", ")}));
+function salSlides(list){const out=[],n=nPer("sal");for(let i=0;i<list.length;i+=n){const g=list.slice(i,i+n).map(p=>({n:[p.prenom,p.nom].filter(Boolean).join(" "),w:[p.ville,p.pays].filter(Boolean).join(", ")}));
   out.push({t:"Salutations de nos bien-aimés\n"+g.map(x=>x.n+(x.w?" — "+x.w:"")).join("\n"),sal:g,lab:"",src:{id:"sal",title:"Salutations",code:""}})}
   return out.map((s,i,a)=>({...s,part:i+1,parts:a.length}))}
 function renderSAL(){$("snb").textContent=SAL.length;const L=$("slist");L.innerHTML="";if(!SAL.length){L.append(el("p","hint","Aucune salutation pour l’instant."))}

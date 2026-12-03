@@ -138,6 +138,11 @@ body.live .nav .yt{animation:liveglow 1.1s ease-in-out infinite}
 #res .sg{flex-direction:column;align-items:flex-start;gap:2px}#res .sg.on{border-color:var(--c);background:rgba(34,211,238,.08)}
 #res .sg small{color:var(--mu);font-size:11.5px}#res mark{background:rgba(139,92,246,.45);color:inherit;border-radius:3px;padding:0 1px}
 #res p.sgh{margin:8px 0 0;font-size:12px;color:var(--mu)}
+#res .sg{position:relative;padding-right:118px}#res .sg .sga{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:5px 9px;font-size:12px}
+#psr div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--bd);border-radius:10px;padding:7px 10px;margin-top:6px;background:var(--pn2);cursor:pointer;font-size:13px}
+#psr div:hover,#psr div.on{border-color:var(--c)}#psr small{color:var(--mu);font-size:11.5px}#psr mark{background:rgba(139,92,246,.45);color:inherit;border-radius:3px}
+#psq.ok{border-color:#4ade80}
+#selprog{flex:0 0 auto}
 #lib span.x{color:var(--mu);padding:0 4px}#lib span.x:hover{color:var(--err)}
 #prog button{padding:4px 8px;font-size:12px}#prog .tt{flex:1}
 #sync{color:var(--err)}
@@ -314,7 +319,7 @@ body.empty .pw,body.empty .ctrl,body.empty details.edit,body.empty .stage>.hint,
 </nav>
 <div class="app">
 <aside class="pn thumbs" aria-label="Diapositives"><div class="th-h">Diapositives <span id="cnt"></span> <span id="selchip" hidden></span></div>
-<div class="selbar"><input id="sel" type="text" placeholder="§ à lire : ex. 10-15, 22" aria-label="Paragraphes à projeter" autocomplete="off"><button id="selok" type="button" title="Ne projeter que ces paragraphes">🎯</button><button id="selx" type="button" title="Revenir à toute la brochure" hidden>Tout</button></div><div id="list"></div></aside>
+<div class="selbar"><input id="sel" type="text" placeholder="§ à lire : ex. 10-15, 22" aria-label="Paragraphes à projeter" autocomplete="off"><button id="selok" type="button" title="Ne projeter que ces paragraphes">🎯</button><button id="selx" type="button" title="Revenir à toute la brochure" hidden>Tout</button><button id="selprog" class="prg-only" type="button" title="Ajouter cette brochure (et les paragraphes choisis) à l’Écriture du jour">📜➕</button></div><div id="list"></div></aside>
 <main class="stage">
 <div class="status"><span id="recst" class="recst" hidden title="Les paragraphes projetés sont enregistrés dans le calendrier">● Culte enregistré</span><p id="info">Ouvrez le menu ☰ pour charger une prédication.</p></div>
 <div id="welcome"></div>
@@ -373,7 +378,9 @@ body.empty .pw,body.empty .ctrl,body.empty details.edit,body.empty .stage>.hint,
 <div class="prg-only"><h3>Pour le culte du</h3>
 <div class="row"><input id="pdate" type="date"><select id="pper" style="flex:0 0 110px"><option value="matin">Matin</option><option value="soir">Soir</option></select></div>
 <h3>Ajouter une brochure</h3>
-<select id="psel"></select>
+<input id="psq" type="text" placeholder="🔍 Tapez un titre ou un code…" autocomplete="off" aria-controls="psr">
+<div id="psr"></div>
+<select id="psel" hidden></select>
 <div class="row" style="margin-top:8px"><input id="ppar" type="text" placeholder="§ à lire : ex. 10-15, 22 (vide = toute la brochure)" autocomplete="off"><button id="pla" type="button" style="flex:0 0 auto">➕ Ajouter</button></div></div>
 <h3>Écriture du jour (<span id="pc">0</span>)</h3>
 <div id="prog"></div>
@@ -805,6 +812,8 @@ function suggest(){const raw=$("q").value.trim(),Rr=$("res");Rr.innerHTML="";SGI
   h.textContent=hits.length?"✓ Déjà dans la bibliothèque ("+hits.length+(hits.length===8?"+":"")+") — cliquez pour l’ouvrir :":"Aucune brochure de la bibliothèque ne correspond. Appuyez sur Entrée pour la chercher sur branham.org.";Rr.append(h);
   hits.forEach(({o},i)=>{const d=document.createElement("div");d.className="sg";d.setAttribute("role","option");const b=document.createElement("b");b.append(hl(o.title,tk));
     const sm=document.createElement("small");const dt=sermonDate(o.code);sm.append(hl(o.code||"",tk));if(dt)sm.append(" · "+dt);d.append(b,sm);
+    if(canProg()){const a=document.createElement("button");a.type="button";a.className="sga";a.textContent="📜➕ Écriture";a.title="Ajouter à l’Écriture du jour (toute la brochure ; ✏️ ensuite pour choisir les paragraphes)";
+      a.onclick=e=>{e.stopPropagation();addProg(o,"")};d.append(a)}
     d.onmouseenter=()=>{SGI=i;sgMark()};d.onclick=()=>{$("q").value="";Rr.innerHTML="";openS(o)};Rr.append(d)})}
 function sgMark(){[...$("res").querySelectorAll(".sg")].forEach((d,i)=>d.classList.toggle("on",i===SGI))}
 $("q").addEventListener("input",()=>{clearTimeout(SGT);SGT=setTimeout(suggest,120)});
@@ -915,10 +924,29 @@ function checkPar(o,txt){txt=String(txt||"").replace(/§/g,"").replace(/\s+/g," 
   if(!z.size)return{err:"Paragraphes non reconnus. Exemple : 10-15, 22"};const nums=new Set(libSlides(o).map(pnum).filter(n=>n!==null));
   const miss=[...z].filter(n=>!nums.has(n));if(miss.length===z.size)return{err:"Aucun de ces paragraphes n’existe dans « "+o.title+" »."};
   return{par:txt,warn:miss.length?"⚠️ Paragraphes absents de la brochure, ignorés : "+parSummary(miss.map(n=>"§ "+n))+".":""}}
-$("pla").onclick=()=>{const o=LIB.find(x=>x.id===$("psel").value);if(!o){msg("La bibliothèque est vide : chargez d’abord un fichier.");return}
-  const c=checkPar(o,$("ppar").value);if(c.err){msg("⚠️ "+c.err);$("ppar").focus();return}
-  const it={id:"p"+Date.now(),kind:"lib",title:o.title,libId:o.id};if(c.par)it.par=c.par;PROG.push(it);$("ppar").value="";saveProg();
-  msg("📖 « "+o.title+" »"+(c.par?" — § "+c.par:" (toute la brochure)")+" ajouté à l’Écriture du jour."+(c.warn?" "+c.warn:""))};
+function addProg(o,par){if(!canProg())return false;const c=checkPar(o,par);if(c.err){msg("⚠️ "+c.err);return false}
+  const it={id:"p"+Date.now(),kind:"lib",title:o.title,libId:o.id};if(c.par)it.par=c.par;PROG.push(it);saveProg();
+  msg("📜 « "+o.title+" »"+(c.par?" — § "+c.par:" (toute la brochure)")+" ajouté à l’Écriture du jour"+(PCULTE?" du "+culteLabel(PCULTE):"")+"."+(c.warn?" "+c.warn:"")+(c.par?"":" Bouton ✏️ dans l’Écriture du jour pour choisir les paragraphes."));return true}
+$("pla").onclick=()=>{const o=LIB.find(x=>x.id===$("psel").value);if(!LIB.length){msg("La bibliothèque est vide : chargez d’abord un fichier.");return}
+  if(!o||!$("psq").classList.contains("ok")){msg("Tapez le titre ou le code de la brochure, puis choisissez-la dans la liste.");$("psq").focus();return}
+  if(addProg(o,$("ppar").value)){$("ppar").value="";$("psq").value="";$("psq").classList.remove("ok");$("psr").innerHTML=""}else $("ppar").focus()};
+/* recherche dans l’onglet Écriture du jour */
+let PSI=-1;
+function psSuggest(){const raw=$("psq").value.trim(),R=$("psr");R.innerHTML="";PSI=-1;$("psq").classList.remove("ok");if(!raw)return;
+  const qn=norm(raw),tk=qn.split(/\s+/).filter(Boolean);
+  const hits=LIB.map(o=>({o,s:sgScore(o,tk,qn)})).filter(x=>x.s>=0).sort((a,b)=>b.s-a.s||a.o.title.localeCompare(b.o.title)).slice(0,6);
+  if(!hits.length){const p=document.createElement("p");p.className="hint";p.textContent="Aucune brochure ne correspond. Chargez-la d’abord dans « 📖 Prédications ».";R.append(p);return}
+  hits.forEach(({o},i)=>{const d=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("small");b.append(hl(o.title,tk));sm.append(hl(o.code||"",tk));const dt=sermonDate(o.code);if(dt)sm.append(" · "+dt);d.append(b,sm);
+    d.onmouseenter=()=>{PSI=i;psMark()};d.onclick=()=>psPick(o);R.append(d)})}
+function psMark(){[...$("psr").children].forEach((d,i)=>d.classList.toggle("on",i===PSI))}
+function psPick(o){$("psel").value=o.id;if($("psel").value!==o.id){fillSel();$("psel").value=o.id}$("psq").value=(o.code?o.code+" · ":"")+o.title;$("psq").classList.add("ok");$("psr").innerHTML="";$("ppar").focus()}
+let PST=null;$("psq").addEventListener("input",()=>{clearTimeout(PST);PST=setTimeout(psSuggest,120)});
+$("psq").addEventListener("keydown",e=>{e.stopPropagation();const L=[...$("psr").querySelectorAll("div")];
+  if(e.key==="ArrowDown"&&L.length){e.preventDefault();PSI=(PSI+1)%L.length;psMark()}else if(e.key==="ArrowUp"&&L.length){e.preventDefault();PSI=(PSI-1+L.length)%L.length;psMark()}
+  else if(e.key==="Enter"){e.preventDefault();if(L.length)(L[PSI>=0?PSI:0]).click()}else if(e.key==="Escape"){$("psq").value="";$("psr").innerHTML=""}});
+/* ajouter la brochure ouverte, avec la sélection de paragraphes en cours */
+$("selprog").onclick=()=>{if(rb){msg("Ouvrez d’abord une brochure seule (pas l’Écriture du jour).");return}const id=CURSRC&&CURSRC.id,o=id&&LIB.find(x=>x.id===id);
+  if(!o){msg("Ouvrez d’abord une brochure.");return}const typed=$("sel").value.trim();addProg(o,SEL&&SEL.id===o.id?SEL.txt:typed)};
 $("ppar").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();$("pla").click()}};
 $("pdate").onchange=setCulte;$("pper").onchange=setCulte;
 $("pall").onclick=()=>{if(!PROG.length){msg("Le programme est vide.");return}if(!okLose())return;LAST={kind:"prog"};run(()=>PROG.flatMap(itemSlides),"Programme du jour");saveState()};

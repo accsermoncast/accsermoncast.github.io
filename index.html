@@ -196,6 +196,10 @@ body.empty .pw,body.empty .ctrl,body.empty details.edit,body.empty .stage>.hint,
 .wel .wb{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;clear:both}
 .wel .wb button{white-space:normal;text-align:left}
 .wel blockquote{margin:18px 0 0;padding:14px 18px;border-left:3px solid var(--v);background:rgba(139,92,246,.09);border-radius:0 12px 12px 0;font-family:Lora,Georgia,serif;font-size:16px;line-height:1.6;color:var(--tx)}
+.wel blockquote .wvt,.wel blockquote cite{transition:opacity .45s ease,transform .45s ease}.wel blockquote.out .wvt,.wel blockquote.out cite{opacity:0;transform:translateY(6px)}
+.wel blockquote{min-height:9.2em;display:flex;flex-direction:column;justify-content:center}
+.wvd{display:flex;gap:7px;margin-top:12px}.wvd button{width:8px;height:8px;min-width:0;padding:0!important;border-radius:50%;border:0!important;background:rgba(255,255,255,.28)!important;box-shadow:none!important;cursor:pointer}.wvd button.on{background:#22d3ee!important;width:22px;border-radius:5px}
+@media(prefers-reduced-motion:reduce){.wel blockquote .wvt,.wel blockquote cite{transition:none}}
 .wel cite{display:block;margin-top:6px;font-style:normal;color:var(--c);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12.5px}
 .wel .bless{margin-top:14px;font-weight:800;color:var(--tx)}
 /* ----- petits écrans ----- */
@@ -292,11 +296,9 @@ body.empty .pw,body.empty .ctrl,body.empty details.edit,body.empty .stage>.hint,
 <label class="chip" title="Titre et date de la prédication en haut à gauche"><input id="ttl" type="checkbox" checked> Titre</label>
 <label class="chip"><input id="lab" type="checkbox" checked> N° §</label>
 <label class="chip" title="Logo de l’ACC en haut à droite des diapositives"><input id="logo" type="checkbox" checked> Logo</label>
-</div></div>
-<div class="grp"><span class="gt">Animation</span><div class="r">
-<select id="anim" title="Effet à chaque changement de diapositive" style="width:auto"><option value="fondu">✨ Fondu montant</option><option value="glisse">➡️ Glissé</option><option value="zoom">🔍 Zoom doux</option><option value="aucune">Aucune</option></select>
 <label class="chip" title="Le fond bouge très lentement (images et dégradés)"><input id="bga" type="checkbox" checked> Fond vivant</label>
 </div></div>
+
 <div class="grp"><span class="gt">Fond</span><div class="r">
 <div class="sw" id="sw"></div>
 <input id="bgc" type="color" value="#101828" title="Couleur unie">
@@ -365,17 +367,14 @@ body.empty .pw,body.empty .ctrl,body.empty details.edit,body.empty .stage>.hint,
 <div id="cday"></div>
 </div>
 <div class="dv" id="te" hidden>
-<p class="hint prg-only">Préparez à l’avance les brochures et les versets du culte. Ils sont visibles aussitôt sur le site, sans indication de qui les a ajoutés, et notés dans le calendrier.</p>
+<p class="hint prg-only">Préparez à l’avance les brochures du culte et, pour chacune, les paragraphes que vous lirez. Ils sont visibles aussitôt sur le site, sans indication de qui les a ajoutés, et notés dans le calendrier.</p>
 <p class="hint tech-only">L’Écriture du jour se met à jour toute seule : il vous suffit de la projeter.</p>
 <p class="pfor" id="pfor"></p>
 <div class="prg-only"><h3>Pour le culte du</h3>
 <div class="row"><input id="pdate" type="date"><select id="pper" style="flex:0 0 110px"><option value="matin">Matin</option><option value="soir">Soir</option></select></div>
 <h3>Ajouter une brochure</h3>
-<div class="row"><select id="psel"></select><button id="pla" type="button" style="flex:0 0 auto">➕ Ajouter</button></div>
-<h3>Ajouter des versets</h3>
-<input id="vtt" type="text" placeholder="Référence (ex. Hébreux 11.1-6)" maxlength="80">
-<textarea id="vtx" rows="4" placeholder="Collez ici le texte des versets…" style="margin-top:8px"></textarea>
-<button id="vadd" class="w" type="button" style="margin-top:8px">➕ Ajouter les versets</button></div>
+<select id="psel"></select>
+<div class="row" style="margin-top:8px"><input id="ppar" type="text" placeholder="§ à lire : ex. 10-15, 22 (vide = toute la brochure)" autocomplete="off"><button id="pla" type="button" style="flex:0 0 auto">➕ Ajouter</button></div></div>
 <h3>Écriture du jour (<span id="pc">0</span>)</h3>
 <div id="prog"></div>
 <button id="pall" class="p w" type="button" style="margin-top:12px">▶ Projeter tout le programme</button>
@@ -483,7 +482,7 @@ function paint(el,sl){
   t.textContent=blank?"":text;
   /* « FIN » : affiché seulement à l'écran sur la dernière diapo (de la sélection ou de la brochure) — jamais enregistré */
   {const k=slides.indexOf(sl),nx=k>=0?slides[k+1]:null,fin=!blank&&!cv&&k>=0&&slides.length>1&&(!nx||sid(nx)!==sid(sl)||nx.cover);
-   el._f.style.cssText="position:absolute;left:50%;bottom:"+Math.round(H0*.035)+"px;transform:translateX(-50%);z-index:2;pointer-events:none;font:800 "+Math.round(H0*.042)+"px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.25em;color:#fff;background:rgba(220,38,38,.88);padding:"+Math.round(H0*.012)+"px "+Math.round(H0*.035)+"px "+Math.round(H0*.012)+"px "+Math.round(H0*.045)+"px;border-radius:999px;box-shadow:0 .4cqh 1.6cqh rgba(0,0,0,.35);display:"+(fin?"block":"none")+";animation:"+(fin&&$("anim").value!=="aucune"?"accGlow 2.2s ease-in-out .8s infinite":"none");
+   el._f.style.cssText="position:absolute;left:50%;bottom:"+Math.round(H0*.035)+"px;transform:translateX(-50%);z-index:2;pointer-events:none;font:800 "+Math.round(H0*.042)+"px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.25em;color:#fff;background:rgba(220,38,38,.88);padding:"+Math.round(H0*.012)+"px "+Math.round(H0*.035)+"px "+Math.round(H0*.012)+"px "+Math.round(H0*.045)+"px;border-radius:999px;box-shadow:0 .4cqh 1.6cqh rgba(0,0,0,.35);display:"+(fin?"block":"none")+";animation:"+(fin?"accGlow 2.2s ease-in-out .8s infinite":"none");
    if(fin)el.style.paddingBottom=Math.round(H0*.13)+"px"}
   if(cv){t.textContent="";const ls=text.split("\n").map(x=>x.trim()).filter(Boolean);ls.forEach((x,i)=>{const e=d.createElement("div");e.textContent=x;
       e.style.cssText=i===0?"font-size:1.45em;font-weight:800;line-height:1.12;letter-spacing:.01em;margin-bottom:.4em":(i===ls.length-1&&ls.length>1?"font-size:.72em;font-style:italic;margin-top:.7em;opacity:.95":"font-size:.78em;margin-top:.18em;opacity:.95");
@@ -495,13 +494,6 @@ function paint(el,sl){
   st.textShadow=$("shadow").checked?"0 .05em .12em rgba(0,0,0,.6)":"none";
   let fs=+$("size").value;const sz=()=>st.fontSize=cv?(fs*H0/100)+"px":fs+"cqh";sz();
   const cs=d.defaultView.getComputedStyle(el),avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if($("fit").checked)while(t.scrollHeight>avail*.96&&fs>1.5){fs-=.3;sz()}
-  /* entrée animée, seulement quand la diapositive change (pas au redimensionnement) */
-  const key=(blank?"#noir#":"")+(slides.indexOf(sl))+"|"+text,mode=$("anim").value;
-  if(el._key!==key){const first=el._key===undefined;el._key=key;
-    if(!blank&&mode!=="aucune"&&!first){const kf=mode==="glisse"?"accGlisse":mode==="zoom"?"accZoom":"accFondu",ease=" cubic-bezier(.2,.75,.25,1) both";
-      if(cv)[...t.children].forEach((c,i)=>replay(c,kf+" .7s"+ease+" "+(i*0.18)+"s"));else replay(t,kf+" .6s"+ease);
-      [...lb.children].forEach((c,i)=>replay(c,"accPop .45s ease-out both "+(0.05+i*0.08)+"s"));
-      }else if(!first)t.style.animation="none"}
 }
 function chunk(t,max){
   t=t.trim();if(t.length<=max)return[t];
@@ -696,7 +688,7 @@ $("file").onchange=async e=>{
 let pMode=$("mode").value,pNb=$("nb").value;
 $("mode").onchange=()=>{if(!okLose()){$("mode").value=pMode;return}pMode=$("mode").value;saveState();cut()};
 $("nb").oninput=()=>{if(!okLose()){$("nb").value=pNb;$("nbv").textContent=pNb;return}pNb=$("nb").value;$("nbv").textContent=pNb;saveState();cut()};
-const SET=["font","size","color","align","bold","shadow","fit","dim","ttl","lab","logo","anim","bga","mode","nb"];
+const SET=["font","size","color","align","bold","shadow","fit","dim","ttl","lab","logo","bga","mode","nb"];
 function getSet(){const o={bg:S.bg,fref:S.ref||("c:"+S.bg)};SET.forEach(id=>{const e=$(id);o[id]=e.type==="checkbox"?e.checked:e.value});return o}
 function applySet(o){if(!o)return;
   SET.forEach(id=>{if(o[id]===undefined)return;const e=$(id);if(e.type==="checkbox")e.checked=o[id];else e.value=o[id]});
@@ -706,7 +698,7 @@ function lum(h){h=h.replace("#","");if(h.length!==6)return .1;const c=[0,2,4].ma
 function contrast(){if(S.img)return;const m=String(S.bg).match(/#[0-9a-f]{6}/gi);if(!m)return;
   const bl=m.reduce((a,h)=>a+lum(h),0)/m.length,tl=lum($("color").value);
   if(bl>.5&&tl>.5)$("color").value="#111111";else if(bl<.2&&tl<.2)$("color").value="#ffffff"}
-["font","size","color","align","bold","shadow","fit","dim","ttl","lab","logo","anim","bga"].forEach(id=>$(id).addEventListener("input",()=>{
+["font","size","color","align","bold","shadow","fit","dim","ttl","lab","logo","bga"].forEach(id=>$(id).addEventListener("input",()=>{
   $("szv").textContent=$("size").value;$("dmv").textContent=$("dim").value;saveState();show()}));
 function saveLieu(){const o=LIB.find(x=>x.id===$("lieu").dataset.id);if(!o)return;const v=$("lieu").value.replace(/\s+/g," ").trim().slice(0,80);
   if(dirty)saveEdits();o.lieu=v;if(o.slides&&o.slides[0]&&o.slides[0].cover){const cv=coverSlide({id:o.id,title:o.title,code:o.code||""},o.pages);o.slides[0]={t:cv.t,lab:"",part:1,parts:1,cover:true}}
@@ -722,7 +714,11 @@ function edited(){dirty=true;clearTimeout(edT);edT=setTimeout(saveEdits,1200);$(
 function saveEdits(){clearTimeout(edT);if(!dirty)return;dirty=false;
   const G=new Map();(FULL||slides).forEach(s=>{const id=s.src?s.src.id:(CURSRC&&CURSRC.id);if(!id)return;if(!G.has(id))G.set(id,[]);
     const c={t:String(s.t||""),lab:s.lab||"",part:s.part||1,parts:s.parts||1};if(s.cover)c.cover=true;G.get(id).push(c)});
-  let n=0;G.forEach((arr,id)=>{const o=LIB.find(x=>x.id===id);if(!o)return;o.slides=arr;dbOp(st=>st.put(o));n++;
+  const partial=new Set((FULL||slides).filter(x=>x.pf&&x.src).map(x=>x.src.id));
+  let n=0;G.forEach((arr,id)=>{const o=LIB.find(x=>x.id===id);if(!o)return;
+    if(partial.has(id)){const base=libSlides(o).map(x=>{const c={t:x.t,lab:x.lab||"",part:x.part||1,parts:x.parts||1};if(x.cover)c.cover=true;return c});
+      arr.forEach(e=>{const k=base.findIndex(b=>(e.cover&&b.cover)||(e.lab&&b.lab===e.lab&&b.part===e.part));if(k>=0)base[k].t=e.t});arr=base}
+    o.slides=arr;dbOp(st=>st.put(o));n++;
     cloud(()=>SB.from("predications").update({slides:arr}).eq("id",id),"vos modifications (exécutez supabase_modifs.sql)")});
   if(n)msg("✓ Modifications enregistrées : elles seront reprises la prochaine fois que vous ouvrirez cette prédication.");updRs()}
 $("rs").onclick=()=>{if(dirty)saveEdits();const o=curLib();if(!o||!o.slides)return;
@@ -855,8 +851,11 @@ $("pok").onclick=()=>{
 };
 let PROG=[],rb=null;function msg(t){$("info").textContent=t}
 function mk(pg,title){const o=pages;pages=pg;const m=$("mode").value;let B=blocks(m,title);if(m==="num"&&B.numbered<2)B=blocks("para",title);pages=o;return B.flatMap(b=>chunk(b.t.replace(/[ \t]+/g," "),+$("nb").value).map((t,i,a)=>({t,lab:b.lab,part:i+1,parts:a.length})))}
+function libSlides(o){const src={id:o.id,title:o.title,code:o.code||""};if(o.slides&&o.slides.length)return o.slides.map(s=>({...s,src}));return [coverSlide(src,o.pages)].concat(mk(o.pages,o.title)).map(s=>({...s,src}))}
+function keepPar(arr,set){let on=false;return arr.filter(x=>{if(x.cover)return true;const n=pnum(x);if(n!==null)on=set.has(n);else if(x.lab)on=false;return on})}
 function itemSlides(it){
-  if(it.kind==="lib"){const o=LIB.find(x=>x.id===it.libId);if(!o)return[];const src={id:o.id,title:o.title,code:o.code||""};if(o.slides&&o.slides.length)return o.slides.map(s=>({...s,src}));return [coverSlide(src,o.pages)].concat(mk(o.pages,o.title)).map(s=>({...s,src}))}
+  if(it.kind==="lib"){const o=LIB.find(x=>x.id===it.libId);if(!o)return[];const all=libSlides(o);if(!it.par)return all;
+    const z=parseSel(it.par),f=keepPar(all,z);if(f.length<=1)return all;return f.map(s=>({...s,pf:true}))}
   const ch=[];it.text.split(/\n\s*\n/).forEach(p=>{p=p.replace(/\s+/g," ").trim();if(p)chunk(p,+$("nb").value).forEach(c=>ch.push(c))});
   return ch.map((t,i)=>({t,lab:it.title.slice(0,40),part:i+1,parts:ch.length,src:{id:"txt-"+it.id,title:it.title,code:""}}));
 }
@@ -864,7 +863,7 @@ function run(f,name){rb=f;CURSRC=null;cur=0;blank=false;if(!restoring){menu(fals
 let PCULTE="",PROGAT="";
 function saveProg(){const at=new Date().toISOString();PROGAT=at;dbOp(st=>st.put({id:"__prog__",items:PROG,culte:PCULTE,at}));renderProg();if(!canProg())return;
   cloud(()=>SB.from("programme").upsert({id:1,items:PROG,culte:PCULTE||null,updated_at:at}),"l’Écriture du jour");
-  if(PCULTE)cloud(()=>SB.from("cultes").upsert({id:PCULTE,jour:PCULTE.slice(0,10),periode:PCULTE.slice(11),programme:PROG.map(i=>({kind:i.kind,title:i.title,code:(LIB.find(o=>o.id===i.libId)||{}).code||""}))},{onConflict:"id"}),"le calendrier")}
+  if(PCULTE)cloud(()=>SB.from("cultes").upsert({id:PCULTE,jour:PCULTE.slice(0,10),periode:PCULTE.slice(11),programme:PROG.map(i=>({kind:i.kind,title:i.title,par:i.par||"",code:(LIB.find(o=>o.id===i.libId)||{}).code||""}))},{onConflict:"id"}),"le calendrier")}
 function culteLabel(id){if(!id)return"";const d=new Date(id.slice(0,10)+"T12:00:00");return isNaN(d)?id:d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" ("+id.slice(11)+")"}
 function progHead(){$("pfor").textContent=PCULTE?"📅 Prévue pour le culte du "+culteLabel(PCULTE):"";if(PCULTE&&document.activeElement!==$("pdate")){$("pdate").value=PCULTE.slice(0,10);$("pper").value=PCULTE.slice(11)||"matin"}}
 function setCulte(){const d=$("pdate").value;PCULTE=d?d+"-"+$("pper").value:"";saveProg()}
@@ -886,11 +885,14 @@ async function pollLib(){if(!SB||!ME||document.body.classList.contains("locked")
 setInterval(pollLib,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollProg()});
 function renderProg(){
   const P=$("prog");P.innerHTML="";$("pc").textContent=PROG.length;progHead();const ed=canProg();
-  if(!PROG.length)P.append(Object.assign(document.createElement("p"),{className:"hint",textContent:ed?"Aucun élément pour l’instant : ajoutez des brochures ou des versets ci-dessus.":"Rien n’a encore été préparé."}));
+  if(!PROG.length)P.append(Object.assign(document.createElement("p"),{className:"hint",textContent:ed?"Aucune brochure pour l’instant : ajoutez-en une ci-dessus.":"Rien n’a encore été préparé."}));
   const bt=(txt,fn,ti)=>{const b=document.createElement("button");b.textContent=txt;b.title=ti;b.onclick=e=>{e.stopPropagation();fn()};return b};
   PROG.forEach((it,i)=>{
-    const d=document.createElement("div"),t=document.createElement("span");t.className="tt";t.textContent=(it.kind==="lib"?"📖 ":"📜 ")+it.title;t.onclick=()=>{if(okLose()){LAST={kind:"item",id:it.id};run(()=>itemSlides(it),it.title);saveState()}};
+    const d=document.createElement("div"),t=document.createElement("span");t.className="tt";t.textContent=(it.kind==="lib"?"📖 ":"📜 ")+it.title+(it.par?"  — § "+it.par:"");t.onclick=()=>{if(okLose()){LAST={kind:"item",id:it.id};run(()=>itemSlides(it),it.title);saveState()}};
     if(ed)d.append(bt("▲",()=>{if(i){[PROG[i-1],PROG[i]]=[PROG[i],PROG[i-1]];saveProg()}},"Monter"),bt("▼",()=>{if(i<PROG.length-1){[PROG[i+1],PROG[i]]=[PROG[i],PROG[i+1]];saveProg()}},"Descendre"));d.append(t,bt("▶",()=>{if(okLose()){LAST={kind:"item",id:it.id};run(()=>itemSlides(it),it.title);saveState()}},"Projeter"));
+    if(ed&&it.kind==="lib")d.append(bt("✏️",()=>{const o=LIB.find(x=>x.id===it.libId);if(!o)return;const inp=document.createElement("input");inp.type="text";inp.value=it.par||"";inp.placeholder="§ à lire (vide = tout)";inp.style.cssText="flex:1;min-width:0";
+      t.replaceWith(inp);inp.focus();const done=ok=>{if(!ok){renderProg();return}const c=checkPar(o,inp.value);if(c.err){msg("⚠️ "+c.err);return}if(c.par)it.par=c.par;else delete it.par;saveProg();msg("Paragraphes mis à jour"+(c.warn?" — "+c.warn:"")+".")};
+      inp.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")done(true);if(e.key==="Escape")done(false)};inp.onblur=()=>done(true)},"Choisir les paragraphes à lire"));
     if(ed)d.append(bt("✕",()=>{PROG.splice(i,1);saveProg()},"Retirer"));
     P.appendChild(d)});
 }
@@ -909,9 +911,15 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.query
 function tab(id){const b=document.querySelector('.nav [data-tab="'+id+'"]');if(b)b.click()}
 $("home").onclick=()=>{menu(false);closeWork()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("menu"))menu(false)});
-$("pla").onclick=()=>{const o=LIB.find(x=>x.id===$("psel").value);if(!o){msg("La bibliothèque est vide : chargez d’abord un fichier.");return}PROG.push({id:"p"+Date.now(),kind:"lib",title:o.title,libId:o.id});saveProg()};
-$("vadd").onclick=()=>{const t=$("vtt").value.replace(/\s+/g," ").trim(),x=$("vtx").value.trim();if(!t||!x){msg("Indiquez la référence et le texte des versets.");return}
-  PROG.push({id:"v"+Date.now(),kind:"txt",title:t.slice(0,80),text:x.slice(0,20000)});$("vtt").value="";$("vtx").value="";saveProg();msg("📜 « "+t+" » ajouté à l’Écriture du jour.")};
+function checkPar(o,txt){txt=String(txt||"").replace(/§/g,"").replace(/\s+/g," ").trim();if(!txt)return{par:""};const z=parseSel(txt);
+  if(!z.size)return{err:"Paragraphes non reconnus. Exemple : 10-15, 22"};const nums=new Set(libSlides(o).map(pnum).filter(n=>n!==null));
+  const miss=[...z].filter(n=>!nums.has(n));if(miss.length===z.size)return{err:"Aucun de ces paragraphes n’existe dans « "+o.title+" »."};
+  return{par:txt,warn:miss.length?"⚠️ Paragraphes absents de la brochure, ignorés : "+parSummary(miss.map(n=>"§ "+n))+".":""}}
+$("pla").onclick=()=>{const o=LIB.find(x=>x.id===$("psel").value);if(!o){msg("La bibliothèque est vide : chargez d’abord un fichier.");return}
+  const c=checkPar(o,$("ppar").value);if(c.err){msg("⚠️ "+c.err);$("ppar").focus();return}
+  const it={id:"p"+Date.now(),kind:"lib",title:o.title,libId:o.id};if(c.par)it.par=c.par;PROG.push(it);$("ppar").value="";saveProg();
+  msg("📖 « "+o.title+" »"+(c.par?" — § "+c.par:" (toute la brochure)")+" ajouté à l’Écriture du jour."+(c.warn?" "+c.warn:""))};
+$("ppar").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();$("pla").click()}};
 $("pdate").onchange=setCulte;$("pper").onchange=setCulte;
 $("pall").onclick=()=>{if(!PROG.length){msg("Le programme est vide.");return}if(!okLose())return;LAST={kind:"prog"};run(()=>PROG.flatMap(itemSlides),"Programme du jour");saveState()};
 /* ===== Base de données partagée (Supabase) + copie de secours sur l'appareil ===== */
@@ -982,8 +990,21 @@ function renderWelcome(){const w=$("welcome");if(!w)return;w.innerHTML="";const 
   const p=E("button",h?"":"p","📖 Choisir une prédication");p.type="button";p.onclick=()=>{tab("tp");menu(true)};
   const q=E("button","","🔍 Rechercher une prédication");q.type="button";q.onclick=()=>{tab("tp");menu(true);setTimeout(()=>$("q").focus(),320)};b.append(p,q);
   if(PROG.length){const e=E("button","","📜 Écriture du jour ("+PROG.length+")");e.type="button";e.onclick=()=>{tab("te");menu(true)};b.append(e)}
-  c.append(b);const v=E("blockquote","","« Tout ce que vous faites, faites-le de bon cœur, comme pour le Seigneur et non pour des hommes, sachant que vous recevrez du Seigneur l’héritage pour récompense. Servez Christ, le Seigneur. »");
-  v.append(E("cite","","Colossiens 3.23-24 (Louis Segond 1910)"));c.append(v,E("p","bless","Que le Seigneur vous bénisse !"));w.append(c)}
+  c.append(b);const v=E("blockquote");v.id="wv";const vt=E("span","wvt"),ci=E("cite"),dots=E("div","wvd");v.append(vt,ci,dots);
+  VERSETS.forEach((_,i)=>{const x=E("button");x.type="button";x.title="Verset "+(i+1);x.setAttribute("aria-label","Verset "+(i+1));x.onclick=()=>{VI=i;showVerse(true)};dots.append(x)});
+  v.onmouseenter=()=>VPAUSE=true;v.onmouseleave=()=>VPAUSE=false;c.append(v,E("p","bless","Que le Seigneur vous bénisse !"));w.append(c);showVerse(false)}
+/* versets qui défilent sur l’accueil (Louis Segond 1910) */
+const VERSETS=[
+ ["Tout ce que vous faites, faites-le de bon cœur, comme pour le Seigneur et non pour des hommes, sachant que vous recevrez du Seigneur l’héritage pour récompense. Servez Christ, le Seigneur.","Colossiens 3.23-24"],
+ ["Ainsi, mes frères bien-aimés, soyez fermes, inébranlables, travaillant de mieux en mieux à l’œuvre du Seigneur, sachant que votre travail ne sera pas vain dans le Seigneur.","1 Corinthiens 15.58"],
+ ["Ayez du zèle, et non de la paresse. Soyez fervents d’esprit. Servez le Seigneur.","Romains 12.11"],
+ ["Servez l’Éternel avec joie, venez avec allégresse en sa présence !","Psaume 100.2"],
+ ["Ne nous lassons pas de faire le bien ; car nous moissonnerons au temps convenable, si nous ne nous relâchons pas.","Galates 6.9"]];
+let VI=0,VPAUSE=false;
+function showVerse(anim){const v=$("wv");if(!v)return;const q=v.querySelector(".wvt"),ci=v.querySelector("cite"),[t,r]=VERSETS[VI];
+  const put=()=>{q.textContent="« "+t+" »";ci.textContent=r+" (LSG)";[...v.querySelectorAll(".wvd button")].forEach((b,i)=>b.classList.toggle("on",i===VI));v.classList.remove("out")};
+  if(anim){v.classList.add("out");setTimeout(put,450)}else put()}
+setInterval(()=>{if(VPAUSE||document.hidden||!$("wv")||!document.body.classList.contains("empty"))return;VI=(VI+1)%VERSETS.length;showVerse(true)},9000);
 /* ===== Membres (administrateur) ===== */
 async function loadMembres(){if(!SB||!isAdmin())return;$("qrimg").src=QRDATA;$("qrdl").href=QRDATA;$("qrurl").textContent="accsermoncast.github.io";
   const r=await SB.from("profils").select("*").order("created_at",{ascending:false});const W=$("mwait"),A=$("mact"),F=$("mref");[W,A,F].forEach(x=>x.innerHTML="");
@@ -1075,7 +1096,7 @@ function culteCard(c){const card=el("div","cc");const h=el("div","cch");h.append
   card.append(el("p","hint",c.live_url?"Horaires du direct YouTube (modifiables).":"Pas de direct détecté : horaires à compléter si besoin."));
   const by=new Map(),vs=new Map();(c.lect||[]).forEach(x=>{const M=String(x.lib_id).startsWith("txt-")?vs:by;if(!M.has(x.lib_id))M.set(x.lib_id,{t:x.titre,c:x.code,p:[]});M.get(x.lib_id).p.push(x)});
   if(Array.isArray(c.programme)&&c.programme.length){card.append(el("h4","","📜 Écriture du jour prévue ("+c.programme.length+")"));const ul=el("div","clp");
-    c.programme.forEach(i=>{const lu=[...by.values(),...vs.values()].some(v=>v.t===i.title);ul.append(el("div","",(i.kind==="lib"?"📖 ":"📜 ")+(i.code?i.code+" · ":"")+i.title+(lu?"  ✓ projeté":"")))});card.append(ul)}
+    c.programme.forEach(i=>{const lu=[...by.values(),...vs.values()].some(v=>v.t===i.title);ul.append(el("div","",(i.kind==="lib"?"📖 ":"📜 ")+(i.code?i.code+" · ":"")+i.title+(i.par?" — § "+i.par:"")+(lu?"  ✓ projeté":"")))});card.append(ul)}
   card.append(el("h4","","📜 Versets lus ("+vs.size+")"));if(!vs.size)card.append(el("p","hint","Aucun verset projeté enregistré."));
   vs.forEach(v=>card.append(el("div","cl",v.t)));
   card.append(el("h4","","Brochures lues ("+by.size+")"));

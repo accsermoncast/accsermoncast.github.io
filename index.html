@@ -325,6 +325,7 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
 <label class="chip"><input id="lab" type="checkbox" checked> N° §</label>
 <label class="chip" title="Logo de l’ACC en haut à droite des diapositives"><input id="logo" type="checkbox" checked> Logo</label>
 <label class="chip" title="Le fond bouge très lentement (images et dégradés)"><input id="bga" type="checkbox" checked> Fond vivant</label>
+<label class="chip" title="Date du jour en bas des diapositives de versets et de salutations"><input id="dte" type="checkbox" checked> Date</label>
 </div></div>
 
 <div class="grp"><span class="gt">Fond</span><div class="r">
@@ -521,7 +522,7 @@ function paint(el,sl){
   el.style.cssText="position:relative;container-type:size;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:4%;overflow:hidden;box-sizing:border-box";
   const dm=$("dim").value/100;
   const bgv=blank?"#000":(S.img?`linear-gradient(rgba(0,0,0,${dm}),rgba(0,0,0,${dm})),url("${S.img}") center/cover no-repeat`:S.bg);el.style.background=blank?"#000":(S.img?"#000":S.bg);
-  if(!t){const k=d.createElement("div");el._bg=k;el.appendChild(k);t=d.createElement("div");el._t=t;el.appendChild(t);const b=d.createElement("div");el._l=b;el.appendChild(b);const g=d.createElement("img");g.src=ACCLOGO;g.alt="";el._g=g;el.appendChild(g);const f=d.createElement("div");f.textContent="FIN";el._f=f;el.appendChild(f)}
+  if(!t){const k=d.createElement("div");el._bg=k;el.appendChild(k);t=d.createElement("div");el._t=t;el.appendChild(t);const b=d.createElement("div");el._l=b;el.appendChild(b);const g=d.createElement("img");g.src=ACCLOGO;g.alt="";el._g=g;el.appendChild(g);const f=d.createElement("div");f.textContent="FIN";el._f=f;el.appendChild(f);const dt=d.createElement("div");el._dt=dt;el.appendChild(dt)}
   {const k=el._bg,live=$("bga").checked&&!blank,grad=!S.img&&/gradient/.test(S.bg);
    k.style.cssText="position:absolute;inset:0;z-index:0;pointer-events:none;background:"+bgv+(grad?";background-size:220% 220%":"");k.classList.add("accA");
    const want=live&&S.img?"accKB 38s ease-in-out infinite alternate":live&&grad?"accDrift 26s ease-in-out infinite":"none";if(k._an!==want+bgv.length){k._an=want+bgv.length;k.style.animation=want}else k.style.animation=want}
@@ -541,10 +542,11 @@ function paint(el,sl){
   if(cv&&sl.vs){t.textContent="";sl.vs.forEach((v,i)=>{const b=d.createElement("div");b.style.cssText="margin:"+(i?".9em":"0")+" 0 0";
       const x=d.createElement("div");x.textContent=v.t?"« "+v.t+" »":"";x.style.cssText="line-height:1.32";const r=d.createElement("div");r.textContent=v.ref+(v.part?" (suite)":"");
       r.style.cssText="font-size:"+(v.t?".66em":"1.2em")+";font-weight:800;margin-top:.3em;opacity:.95;letter-spacing:.02em;font-family:'Plus Jakarta Sans',system-ui,sans-serif";b.append(x,r);t.appendChild(b)});el.style.paddingBottom=el.style.paddingTop}
-  if(cv&&sl.sal){t.textContent="";const h=d.createElement("div");h.textContent="Salutations de nos bien-aimés";
-      h.style.cssText="font-size:1.3em;font-weight:800;margin-bottom:.5em;letter-spacing:.01em";t.appendChild(h);const r=d.createElement("div");r.style.cssText="width:26%;margin:0 auto .7em;border-top:.07em solid currentColor;opacity:.75";t.appendChild(r);
-      sl.sal.forEach(p=>{const b=d.createElement("div");b.style.cssText="margin:.45em 0";const n=d.createElement("div");n.textContent=p.n;n.style.cssText="font-weight:800;font-size:1.15em";const w=d.createElement("div");w.textContent=p.w||"";w.style.cssText="font-size:.8em;opacity:.92;margin-top:.1em";b.append(n);if(p.w)b.append(w);t.appendChild(b)});
-      el.style.paddingBottom=el.style.paddingTop}
+  if(cv&&sl.sal){t.textContent="";const H=el.clientHeight||1,F="'Plus Jakarta Sans','Montserrat',system-ui,sans-serif",h=d.createElement("div");h.textContent="Salutations fraternelles";
+      h.style.cssText="font:800 "+Math.round(H*.082)+"px "+F+";letter-spacing:.01em;line-height:1.15";t.appendChild(h);const r=d.createElement("div");r.style.cssText="width:22%;margin:"+Math.round(H*.022)+"px auto "+Math.round(H*.03)+"px;border-top:"+Math.max(2,Math.round(H*.005))+"px solid currentColor;opacity:.8";t.appendChild(r);
+      sl.sal.forEach(p=>{const b=d.createElement("div");b.style.cssText="margin:"+Math.round(H*.018)+"px 0";const n=d.createElement("div");n.textContent=p.n;n.style.cssText="font:800 "+Math.round(H*.066)+"px "+F+";line-height:1.12";
+        const w=d.createElement("div");w.textContent=p.w||"";w.style.cssText="font:500 "+Math.round(H*.04)+"px "+F+";opacity:.9;margin-top:"+Math.round(H*.004)+"px";b.append(n);if(p.w)b.append(w);t.appendChild(b)});
+      el.style.padding=Math.round(H*.07)+"px "+Math.round(H*.3)+"px "+Math.round(H*.1)+"px"}
   if(cov){t.textContent="";const ls=text.split("\n").map(x=>x.trim()).filter(Boolean);ls.forEach((x,i)=>{const e=d.createElement("div");e.textContent=x;
       e.style.cssText=i===0?"font-size:1.45em;font-weight:800;line-height:1.12;letter-spacing:.01em;margin-bottom:.4em":(i===ls.length-1&&ls.length>1?"font-size:.72em;font-style:italic;margin-top:.7em;opacity:.95":"font-size:.78em;margin-top:.18em;opacity:.95");
       t.appendChild(e);if(i===0&&ls.length>1){const r=d.createElement("div");r.style.cssText="width:26%;margin:0 auto .55em;border-top:.07em solid currentColor;opacity:.75";t.appendChild(r)}});
@@ -554,7 +556,10 @@ function paint(el,sl){
   st.fontWeight=$("bold").checked?"700":"400";
   st.textShadow=$("shadow").checked?"0 .05em .12em rgba(0,0,0,.6)":"none";
   let fs=+$("size").value;const sz=()=>st.fontSize=cv?(fs*H0/100)+"px":fs+"cqh";sz();
-  const cs=d.defaultView.getComputedStyle(el),avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if($("fit").checked)while(t.scrollHeight>avail*.96&&fs>1.5){fs-=.3;sz()}
+  {const on=!blank&&$("dte").checked&&!!(sl.vs||sl.sal),z=el._dt;z.textContent=on?cap(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})):"";
+   z.style.cssText="position:absolute;left:"+Math.round(H0*.045)+"px;bottom:"+Math.round(H0*.035)+"px;z-index:2;pointer-events:none;font:600 "+Math.max(10,Math.round(H0*.032))+"px 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;opacity:.85;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,.45);display:"+(on?"block":"none");
+   if(on){const pb=el.style.paddingBottom.endsWith("px")?parseFloat(el.style.paddingBottom):0;if(pb<H0*.095)el.style.paddingBottom=Math.round(H0*.095)+"px"}}
+  const cs=d.defaultView.getComputedStyle(el),avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if($("fit").checked&&!sl.sal)while(t.scrollHeight>avail*.96&&fs>1.5){fs-=.3;sz()}
 }
 function chunk(t,max){
   t=t.trim();if(t.length<=max)return[t];
@@ -749,7 +754,7 @@ $("file").onchange=async e=>{
 let pMode=$("mode").value,pNb=$("nb").value;
 $("mode").onchange=()=>{if(!okLose()){$("mode").value=pMode;return}pMode=$("mode").value;saveState();cut()};
 $("nb").oninput=()=>{if(!okLose()){$("nb").value=pNb;$("nbv").textContent=pNb;return}pNb=$("nb").value;$("nbv").textContent=pNb;saveState();cut()};
-const SET=["font","size","color","align","bold","shadow","fit","dim","ttl","lab","logo","bga","mode","nb"];
+const SET=["font","size","color","align","bold","shadow","fit","dim","ttl","lab","logo","bga","dte","mode","nb"];
 function getSet(){const o={bg:S.bg,fref:S.ref||("c:"+S.bg)};SET.forEach(id=>{const e=$(id);o[id]=e.type==="checkbox"?e.checked:e.value});return o}
 function applySet(o){if(!o)return;
   SET.forEach(id=>{if(o[id]===undefined)return;const e=$(id);if(e.type==="checkbox")e.checked=o[id];else e.value=o[id]});
@@ -759,7 +764,7 @@ function lum(h){h=h.replace("#","");if(h.length!==6)return .1;const c=[0,2,4].ma
 function contrast(){if(S.img)return;const m=String(S.bg).match(/#[0-9a-f]{6}/gi);if(!m)return;
   const bl=m.reduce((a,h)=>a+lum(h),0)/m.length,tl=lum($("color").value);
   if(bl>.5&&tl>.5)$("color").value="#111111";else if(bl<.2&&tl<.2)$("color").value="#ffffff"}
-["font","size","color","align","bold","shadow","fit","dim","ttl","lab","logo","bga"].forEach(id=>$(id).addEventListener("input",()=>{
+["font","size","color","align","bold","shadow","fit","dim","ttl","lab","logo","bga","dte"].forEach(id=>$(id).addEventListener("input",()=>{
   $("szv").textContent=$("size").value;$("dmv").textContent=$("dim").value;saveState();show()}));
 function saveLieu(){const o=LIB.find(x=>x.id===$("lieu").dataset.id);if(!o)return;const v=$("lieu").value.replace(/\s+/g," ").trim().slice(0,80);
   if(dirty)saveEdits();o.lieu=v;if(o.slides&&o.slides[0]&&o.slides[0].cover){const cv=coverSlide({id:o.id,title:o.title,code:o.code||""},o.pages);o.slides[0]={t:cv.t,lab:"",part:1,parts:1,cover:true}}

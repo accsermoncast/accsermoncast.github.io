@@ -539,25 +539,28 @@ function paint(el,sl){
   {const k=slides.indexOf(sl),nx=k>=0?slides[k+1]:null,fin=!blank&&!cv&&k>=0&&slides.length>1&&(!nx||sid(nx)!==sid(sl)||nx.cover);
    el._f.style.cssText="position:absolute;left:50%;bottom:"+Math.round(H0*.035)+"px;transform:translateX(-50%);z-index:2;pointer-events:none;font:800 "+Math.round(H0*.042)+"px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.25em;color:#fff;background:rgba(220,38,38,.88);padding:"+Math.round(H0*.012)+"px "+Math.round(H0*.035)+"px "+Math.round(H0*.012)+"px "+Math.round(H0*.045)+"px;border-radius:999px;box-shadow:0 .4cqh 1.6cqh rgba(0,0,0,.35);display:"+(fin?"block":"none")+";animation:"+(fin?"accGlow 2.2s ease-in-out .8s infinite":"none");
    if(fin)el.style.paddingBottom=Math.round(H0*.13)+"px"}
-  if(cv&&sl.vs){t.textContent="";sl.vs.forEach((v,i)=>{const b=d.createElement("div");b.style.cssText="margin:"+(i?".9em":"0")+" 0 0";
-      const x=d.createElement("div");x.textContent=v.t?"« "+v.t+" »":"";x.style.cssText="line-height:1.32";const r=d.createElement("div");r.textContent=v.ref+(v.part?" (suite)":"");
-      r.style.cssText="font-size:"+(v.t?".66em":"1.2em")+";font-weight:800;margin-top:.3em;opacity:.95;letter-spacing:.02em;font-family:'Plus Jakarta Sans',system-ui,sans-serif";b.append(x,r);t.appendChild(b)});el.style.paddingBottom=el.style.paddingTop}
-  if(cv&&sl.sal){t.textContent="";const H=el.clientHeight||1,F="'Plus Jakarta Sans','Montserrat',system-ui,sans-serif",h=d.createElement("div");h.textContent="Salutations fraternelles";
-      h.style.cssText="font:800 "+Math.round(H*.082)+"px "+F+";letter-spacing:.01em;line-height:1.15";t.appendChild(h);const r=d.createElement("div");r.style.cssText="width:22%;margin:"+Math.round(H*.022)+"px auto "+Math.round(H*.03)+"px;border-top:"+Math.max(2,Math.round(H*.005))+"px solid currentColor;opacity:.8";t.appendChild(r);
-      sl.sal.forEach(p=>{const b=d.createElement("div");b.style.cssText="margin:"+Math.round(H*.018)+"px 0";const n=d.createElement("div");n.textContent=p.n;n.style.cssText="font:800 "+Math.round(H*.066)+"px "+F+";line-height:1.12";
-        const w=d.createElement("div");w.textContent=p.w||"";w.style.cssText="font:500 "+Math.round(H*.04)+"px "+F+";opacity:.9;margin-top:"+Math.round(H*.004)+"px";b.append(n);if(p.w)b.append(w);t.appendChild(b)});
-      el.style.padding=Math.round(H*.07)+"px "+Math.round(H*.3)+"px "+Math.round(H*.1)+"px"}
+  if(cv&&sl.vs){t.textContent="";const H=el.clientHeight||1,F="'Plus Jakarta Sans','Montserrat',system-ui,sans-serif",h=d.createElement("div");h.textContent="ÉCRITURES LUES";
+      h.style.cssText="font:800 "+Math.round(H*.075)+"px "+F+";letter-spacing:.06em;line-height:1.15";t.appendChild(h);const rl=d.createElement("div");rl.style.cssText="width:22%;margin:"+Math.round(H*.02)+"px auto "+Math.round(H*.035)+"px;border-top:"+Math.max(2,Math.round(H*.005))+"px solid currentColor;opacity:.8";t.appendChild(rl);
+      sl.vs.forEach((v,i)=>{const b=d.createElement("div");b.style.cssText="margin:"+(i?Math.round(H*.03):0)+"px 0 0";
+        if(v.t){const x=d.createElement("div");x.textContent="« "+v.t+" »";x.style.cssText="line-height:1.32";b.append(x)}
+        const r=d.createElement("div");r.textContent=v.ref+(v.part?" (suite)":"");r.style.cssText="font:800 "+Math.round(H*(v.t?.045:.07))+"px "+F+";margin-top:"+(v.t?Math.round(H*.008):0)+"px;letter-spacing:.02em;line-height:1.2";b.append(r);t.appendChild(b)});
+      el.style.padding=Math.round(H*.07)+"px "+Math.round(H*.2)+"px "+Math.round(H*.1)+"px"}
+  if(cv&&sl.sal){t.textContent="";const H=el.clientHeight||1,F="'Plus Jakarta Sans','Montserrat',system-ui,sans-serif",h=d.createElement("div");h.textContent="SALUTATIONS FRATERNELLES";
+      h.style.cssText="font:800 "+Math.round(H*.075)+"px "+F+";letter-spacing:.06em;line-height:1.15";t.appendChild(h);const r=d.createElement("div");r.style.cssText="width:22%;margin:"+Math.round(H*.022)+"px auto "+Math.round(H*.03)+"px;border-top:"+Math.max(2,Math.round(H*.005))+"px solid currentColor;opacity:.8";t.appendChild(r);
+      sl.sal.forEach(p=>{const b=d.createElement("div");b.style.cssText="margin:"+Math.round(H*.024)+"px 0;font:800 "+Math.round(H*.06)+"px "+F+";line-height:1.2";b.append(p.n);
+        if(p.w){const w=d.createElement("span");w.textContent=" ("+p.w+")";w.style.cssText="font-weight:500;opacity:.9";b.append(w)}t.appendChild(b)});
+      el.style.padding=Math.round(H*.07)+"px "+Math.round(H*.12)+"px "+Math.round(H*.1)+"px"}
   if(cov){t.textContent="";const ls=text.split("\n").map(x=>x.trim()).filter(Boolean);ls.forEach((x,i)=>{const e=d.createElement("div");e.textContent=x;
       e.style.cssText=i===0?"font-size:1.45em;font-weight:800;line-height:1.12;letter-spacing:.01em;margin-bottom:.4em":(i===ls.length-1&&ls.length>1?"font-size:.72em;font-style:italic;margin-top:.7em;opacity:.95":"font-size:.78em;margin-top:.18em;opacity:.95");
       t.appendChild(e);if(i===0&&ls.length>1){const r=d.createElement("div");r.style.cssText="width:26%;margin:0 auto .55em;border-top:.07em solid currentColor;opacity:.75";t.appendChild(r)}});
     el.style.paddingBottom=el.style.paddingTop}
   const st=t.style;st.position="relative";st.zIndex="1";st.width="100%";st.whiteSpace="pre-wrap";st.overflowWrap="anywhere";st.lineHeight="1.25";
-  st.fontFamily=$("font").value;st.color=$("color").value;st.textAlign=cv&&!sl.vs?"center":$("align").value;
+  st.fontFamily=$("font").value;st.color=$("color").value;st.textAlign=cv?"center":$("align").value;
   st.fontWeight=$("bold").checked?"700":"400";
   st.textShadow=$("shadow").checked?"0 .05em .12em rgba(0,0,0,.6)":"none";
   let fs=+$("size").value;const sz=()=>st.fontSize=cv?(fs*H0/100)+"px":fs+"cqh";sz();
   {const on=!blank&&$("dte").checked&&!!(sl.vs||sl.sal),z=el._dt;z.textContent=on?cap(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})):"";
-   z.style.cssText="position:absolute;left:"+Math.round(H0*.045)+"px;bottom:"+Math.round(H0*.035)+"px;z-index:2;pointer-events:none;font:600 "+Math.max(10,Math.round(H0*.032))+"px 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;opacity:.85;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,.45);display:"+(on?"block":"none");
+   z.style.cssText="position:absolute;left:0;right:0;text-align:center;bottom:"+Math.round(H0*.035)+"px;z-index:2;pointer-events:none;font:800 "+Math.max(10,Math.round(H0*.036))+"px 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;opacity:.85;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,.45);display:"+(on?"block":"none");
    if(on){const pb=el.style.paddingBottom.endsWith("px")?parseFloat(el.style.paddingBottom):0;if(pb<H0*.095)el.style.paddingBottom=Math.round(H0*.095)+"px"}}
   const cs=d.defaultView.getComputedStyle(el),avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if($("fit").checked&&!sl.sal)while(t.scrollHeight>avail*.96&&fs>1.5){fs-=.3;sz()}
 }

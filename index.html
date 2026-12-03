@@ -358,8 +358,8 @@ body.empty .pw,body.empty .ctrl,body.empty details.edit,body.empty .stage>.hint,
 <div id="cday"></div>
 </div>
 <div class="dv" id="te" hidden>
-<p class="hint prg-only">Préparez à l’avance les brochures et les versets du culte. Toute l’équipe technique les voit aussitôt (sans savoir qui les a ajoutés) et ils sont notés dans le calendrier.</p>
-<p class="hint tech-only">L’Écriture du jour est préparée par le prédicateur. Elle se met à jour toute seule : il vous suffit de la projeter.</p>
+<p class="hint prg-only">Préparez à l’avance les brochures et les versets du culte. Ils sont visibles aussitôt sur le site, sans indication de qui les a ajoutés, et notés dans le calendrier.</p>
+<p class="hint tech-only">L’Écriture du jour se met à jour toute seule : il vous suffit de la projeter.</p>
 <p class="pfor" id="pfor"></p>
 <div class="prg-only"><h3>Pour le culte du</h3>
 <div class="row"><input id="pdate" type="date"><select id="pper" style="flex:0 0 110px"><option value="matin">Matin</option><option value="soir">Soir</option></select></div>
@@ -464,9 +464,9 @@ function paint(el,sl){
   const lb=el._l,lt=(!cv&&!blank&&$("lab").checked&&sl.lab)?sl.lab+(sl.parts>1?` · ${sl.part}/${sl.parts}`:""):"";
   const src=blank||cv?null:slideSrc(sl),ti=src&&$("ttl").checked?titleLine(src):"";lb.innerHTML="";
   lb.style.cssText="position:absolute;top:"+Math.round(H0*.03)+"px;left:3cqw;max-width:calc(100% - "+(lg?Math.round(H0*.30):Math.round(H0*.06))+"px);z-index:2;display:"+(lt||ti?"flex":"none")+";flex-direction:row;align-items:center;gap:1.2cqh";
-  if(lt){const b=d.createElement("div");b.textContent=lt;b.style.cssText="flex:0 0 auto;font:700 3.4cqh system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.5);padding:.7cqh 1.8cqh;border-radius:2cqh";lb.append(b)}
-  if(ti){const a=d.createElement("div");a.textContent=ti;a.style.cssText="min-width:0;flex:0 1 auto;font:700 3.2cqh 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.02em;color:#fff;background:rgba(0,0,0,.38);padding:.8cqh 1.8cqh;border-radius:1.4cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .2cqh .8cqh rgba(0,0,0,.5)";lb.append(a)}
-  el.style.paddingTop=lg?Math.round(H0*.25)+"px":(lt||ti)?"11cqh":"4%";
+  if(lt){const b=d.createElement("div");b.textContent=lt;b.style.cssText="flex:0 0 auto;font:800 "+Math.round(H0*.052)+"px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:"+Math.round(H0*.008)+"px "+Math.round(H0*.022)+"px;border-radius:"+Math.round(H0*.02)+"px;line-height:1.15";lb.append(b)}
+  if(ti){const a=d.createElement("div");a.textContent=ti;a.style.cssText="min-width:0;flex:0 1 auto;font:700 "+Math.round(H0*.027)+"px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.02em;color:#fff;background:rgba(0,0,0,.38);padding:"+Math.round(H0*.008)+"px "+Math.round(H0*.018)+"px;border-radius:"+Math.round(H0*.014)+"px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .2cqh .8cqh rgba(0,0,0,.5)";lb.append(a)}
+  el.style.paddingTop=lg?Math.round(H0*.25)+"px":(lt||ti)?Math.round(H0*.13)+"px":"4%";
   t.textContent=blank?"":text;
   /* « FIN » : affiché seulement à l'écran sur la dernière diapo (de la sélection ou de la brochure) — jamais enregistré */
   {const k=slides.indexOf(sl),nx=k>=0?slides[k+1]:null,fin=!blank&&!cv&&k>=0&&slides.length>1&&(!nx||sid(nx)!==sid(sl)||nx.cover);
@@ -842,7 +842,7 @@ async function pollLib(){if(!SB||!ME||document.body.classList.contains("locked")
 setInterval(pollLib,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollProg()});
 function renderProg(){
   const P=$("prog");P.innerHTML="";$("pc").textContent=PROG.length;progHead();const ed=canProg();
-  if(!PROG.length)P.append(Object.assign(document.createElement("p"),{className:"hint",textContent:ed?"Aucun élément pour l’instant : ajoutez des brochures ou des versets ci-dessus.":"Le prédicateur n’a encore rien préparé."}));
+  if(!PROG.length)P.append(Object.assign(document.createElement("p"),{className:"hint",textContent:ed?"Aucun élément pour l’instant : ajoutez des brochures ou des versets ci-dessus.":"Rien n’a encore été préparé."}));
   const bt=(txt,fn,ti)=>{const b=document.createElement("button");b.textContent=txt;b.title=ti;b.onclick=e=>{e.stopPropagation();fn()};return b};
   PROG.forEach((it,i)=>{
     const d=document.createElement("div"),t=document.createElement("span");t.className="tt";t.textContent=(it.kind==="lib"?"📖 ":"📜 ")+it.title;t.onclick=()=>{if(okLose()){LAST={kind:"item",id:it.id};run(()=>itemSlides(it),it.title);saveState()}};
@@ -904,7 +904,7 @@ async function loadAll(){
 function restore(d){if(!d){show();return}restoring=true;try{applySet(d.set);
   SEL=d.sel&&d.sel.txt?{id:d.sel.id,txt:d.sel.txt,set:parseSel(d.sel.txt)}:null;
   const L=d.last;let ok=false;
-  if(!d.at||Date.now()-d.at>3*3600e3){show();return}   // plus de 3 h : page d’accueil (bouton « Reprendre »)
+  {show();return}   // toujours la page d’accueil : l’utilisateur choisit lui-même (bouton « Reprendre »)
   if(L&&L.kind==="lib"){const o=LIB.find(x=>x.id===L.id);if(o){openS(o,true);ok=true}}
   else if(L&&L.kind==="item"){const it=PROG.find(x=>x.id===L.id);if(it){LAST=L;run(()=>itemSlides(it),it.title);ok=true}}
   else if(L&&L.kind==="prog"&&PROG.length){LAST=L;run(()=>PROG.flatMap(itemSlides),"Programme du jour");ok=true}
@@ -931,7 +931,7 @@ function renderHist(){const box=$("hist");box.innerHTML="";const lim=Date.now()-
 function E(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function renderWelcome(){const w=$("welcome");if(!w)return;w.innerHTML="";const c=E("div","wel");const lg=E("img");lg.src=ACCLOGO;lg.alt="";c.append(lg);
   c.append(E("h2","","Bienvenue"+(ME&&ME.prenom?", "+ME.prenom:"")+" !"));
-  c.append(E("p","","ACC SermonCast est conçu pour faciliter votre travail au service de l’Assemblée Chrétienne de Chartres : projeter les prédications de frère William Marrion Branham, préparer l’Écriture du jour et garder la trace de chaque culte."));
+  c.append(E("p","","ACC SermonCast est conçu pour faciliter votre travail au service de l’Assemblée Chrétienne de Chartres : projeter les prédications de frère William Marrion Branham, "+(canProg()?"préparer":"suivre")+" l’Écriture du jour et garder la trace de chaque culte."));
   c.append(E("p","","Pour commencer, choisissez une prédication à projeter dans l’onglet « 📖 Prédications » du menu ☰ : ouvrez-la depuis la bibliothèque, ou tapez son titre ou son code dans la barre de recherche."));
   const b=E("div","wb"),h=HIST.find(x=>LIB.some(o=>o.id===x.id));
   if(h){const r=E("button","p","↻ Reprendre « "+h.title+" »"+(h.lab&&h.lab!=="titre"?" — "+h.lab:""));r.type="button";r.onclick=()=>histOpen(h);b.append(r)}
@@ -946,12 +946,11 @@ async function loadMembres(){if(!SB||!isAdmin())return;$("qrimg").src=QRDATA;$("
   if(r.error){W.append(el("p","hint","Impossible de charger les membres : "+r.error.message));return}
   const L=r.data||[],at=L.filter(p=>p.statut==="attente");$("mbn").textContent=at.length||"";
   const card=p=>{const d=el("div","mb"),h=el("div","mh");h.append(el("b","",([p.prenom,p.nom].join(" ").trim()||"(sans nom)")+(ME&&p.id===ME.id?" (vous)":"")),el("span","rp",ROLES[p.role]||p.role));d.append(h,el("small","",p.email+" · inscrit le "+new Date(p.created_at).toLocaleDateString("fr-FR")));
-    if(ME&&p.id===ME.id)return d;const row=el("div","row"),se=el("select");Object.entries(ROLES).forEach(([k,v])=>{const o=el("option","",v);o.value=k;o.selected=k===p.role;se.append(o)});
-    const act=async(st,ok)=>{const q=await SB.rpc("admin_maj_membre",{p_id:p.id,p_role:se.value,p_statut:st});if(q.error){msg("⚠️ "+q.error.message);return}msg(ok);loadMembres()};
+    if(ME&&p.id===ME.id)return d;const row=el("div","row");
+    const act=async(st,ok)=>{const q=await SB.rpc("admin_maj_membre",{p_id:p.id,p_role:p.role,p_statut:st});if(q.error){msg("⚠️ "+q.error.message);return}msg(ok);loadMembres()};
     const B=(t,c,f)=>{const x=el("button",c,t);x.type="button";x.onclick=f;return x};
-    row.append(se);
     if(p.statut==="attente")row.append(B("✓ Valider","p",()=>act("actif","✓ "+(p.prenom||p.email)+" peut maintenant se connecter.")),B("✕ Refuser","",()=>act("refuse","Demande refusée.")));
-    else if(p.statut==="actif")row.append(B("Enregistrer le rôle","",()=>act("actif","Rôle mis à jour.")),B("Retirer l’accès","",()=>{if(confirm("Retirer l’accès de "+(p.prenom||p.email)+" ?"))act("refuse","Accès retiré.")}));
+    else if(p.statut==="actif")row.append(B("Retirer l’accès","",()=>{if(confirm("Retirer l’accès de "+(p.prenom||p.email)+" ?"))act("refuse","Accès retiré.")}));
     else row.append(B("Réactiver","p",()=>act("actif","Accès rétabli.")));
     row.append(B("🗑️","danger",async()=>{if(!confirm("Supprimer définitivement le compte de "+(p.prenom||p.email)+" ?"))return;const q=await SB.rpc("admin_supprimer_membre",{p_id:p.id});if(q.error){msg("⚠️ "+q.error.message);return}msg("Compte supprimé.");loadMembres()}));
     d.append(row);return d};

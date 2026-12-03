@@ -316,7 +316,7 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
 <input id="color" type="color" value="#ffffff" title="Couleur du texte">
 <select id="align" title="Alignement"><option value="center">≡ Centre</option><option value="left">⇤ Gauche</option><option value="right">⇥ Droite</option></select>
 </div></div>
-<div class="grp"><span class="gt">Taille</span><div class="r rng"><input id="size" type="range" min="3" max="20" step=".5" value="7" title="Taille du texte"><span id="szv">7</span></div></div>
+<div class="grp"><span class="gt">Taille</span><div class="r rng"><input id="size" type="range" min="3" max="40" step=".5" value="7" title="Taille du texte"><span id="szv">7</span></div></div>
 <div class="grp"><span class="gt">Style</span><div class="r">
 <label class="chip"><input id="bold" type="checkbox"> <b>G</b></label>
 <label class="chip" title="Ombre du texte"><input id="shadow" type="checkbox" checked> Ombre</label>
@@ -564,6 +564,15 @@ function paint(el,sl){
    if(on){const pb=el.style.paddingBottom.endsWith("px")?parseFloat(el.style.paddingBottom):0;if(pb<H0*.095)el.style.paddingBottom=Math.round(H0*.095)+"px"}}
   const cs=d.defaultView.getComputedStyle(el),avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if($("fit").checked&&!sl.sal)while(t.scrollHeight>avail*.96&&fs>1.5){fs-=.3;sz()}
 }
+/* longueur maximale d’une diapo : le réglage « Longueur », réduit automatiquement quand le texte est grand
+   (les paragraphes gardent leur numéro du PDF ; un long paragraphe passe simplement sur plus de diapos) */
+function maxChars(){const nb=+$("nb").value,f=Math.max(3,+$("size").value),el=$("prev"),H=el.clientHeight||450,W=el.clientWidth||800,lg=$("logo").checked;
+  const ch=H-(lg?H*.25:H*.11)-H*.04,cw=W*.92,fpx=f/100*ch,lines=Math.max(1,Math.floor(ch*.97/(fpx*1.3))),cpl=Math.max(4,Math.floor(cw/(fpx*.47)));
+  return Math.max(10,Math.min(nb,Math.floor(lines*cpl*.88)))}
+function rechunk(arr){const mx=maxChars();if(mx>=+$("nb").value)return arr;const out=[];let i=0;
+  while(i<arr.length){const s=arr[i];if(s.cover||!s.lab){out.push({...s});i++;continue}let j=i,txt=[];while(j<arr.length&&arr[j].lab===s.lab&&!arr[j].cover){txt.push(arr[j].t);j++}
+    const parts=chunk(txt.join(" ").replace(/\s+/g," "),mx);parts.forEach((t,k)=>out.push({...s,t,part:k+1,parts:parts.length}));i=j}
+  return out}
 function chunk(t,max){
   t=t.trim();if(t.length<=max)return[t];
   const k=Math.ceil(t.length/max),tg=t.length/k;
@@ -676,9 +685,9 @@ $("sel").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault(
 function cut(){FULL=null;const had=SEL;if(had)NOREC=true;try{cut0()}finally{NOREC=false}
   if(SEL){if(slides.some(x=>sid(x)===SEL.id))applySel(true);else{SEL=null;selUI();show()}}else selUI()}
 function cut0(){if(rb){dirty=false;slides=rb();if(cur>=slides.length)cur=Math.max(0,slides.length-1);list();show();return}
-  {const o=CURSRC&&LIB.find(x=>x.id===CURSRC.id);if(o&&o.slides&&o.slides.length){dirty=false;slides=o.slides.map(x=>({...x}));if(cur>=slides.length)cur=Math.max(0,slides.length-1);
+  {const o=CURSRC&&LIB.find(x=>x.id===CURSRC.id);if(o&&o.slides&&o.slides.length){dirty=false;slides=rechunk(o.slides.map(x=>({...x})));if(cur>=slides.length)cur=Math.max(0,slides.length-1);
     $("info").textContent=(curTitle?curTitle+" — ":"")+slides.length+" diapositives · ✏️ votre version modifiée (↺ pour revenir au découpage automatique)";list();show();return}}
-  const max=+$("nb").value;let m=$("mode").value,B=blocks(m),fb=false;
+  const max=maxChars();let m=$("mode").value,B=blocks(m),fb=false;
   if(m==="num"&&B.numbered<2){B=blocks("para");fb=true}
   dirty=false;
   slides=B.flatMap(b=>chunk(b.t.replace(/[ \t]+/g," "),max).map((t,i,a)=>({t,lab:b.lab,part:i+1,parts:a.length})));
@@ -756,6 +765,11 @@ $("file").onchange=async e=>{
 };
 let pMode=$("mode").value,pNb=$("nb").value;
 $("mode").onchange=()=>{if(!okLose()){$("mode").value=pMode;return}pMode=$("mode").value;saveState();cut()};
+let SZT=null,SZM=0;
+function recutKeep(){const s=slides[cur],lab=s&&s.lab,sid0=s?sid(s):null,fr=s&&s.parts?((s.part||1)-1)/s.parts:0,wasCover=s&&s.cover;cut();
+  if(!s)return;let ix=-1;if(wasCover)ix=slides.findIndex(x=>x.cover&&sid(x)===sid0);else if(lab){const L=slides.map((x,i)=>[x,i]).filter(([x])=>x.lab===lab&&sid(x)===sid0);if(L.length)ix=L[Math.min(L.length-1,Math.floor(fr*L.length))][1]}
+  if(ix>=0)go(ix)}
+$("size").addEventListener("input",()=>{clearTimeout(SZT);SZT=setTimeout(()=>{const m=maxChars();if(m!==SZM){SZM=m;if(slides.length&&(rb||pages.length||CURSRC))recutKeep()}},250)});
 $("nb").oninput=()=>{if(!okLose()){$("nb").value=pNb;$("nbv").textContent=pNb;return}pNb=$("nb").value;$("nbv").textContent=pNb;saveState();cut()};
 const SET=["font","size","color","align","bold","shadow","fit","dim","ttl","lab","logo","bga","dte","mode","nb"];
 function getSet(){const o={bg:S.bg,fref:S.ref||("c:"+S.bg)};SET.forEach(id=>{const e=$(id);o[id]=e.type==="checkbox"?e.checked:e.value});return o}
@@ -921,8 +935,8 @@ $("pok").onclick=()=>{
   curTitle=title;CURSRC={id:o.id,title,code:o.code||""};cur=0;cut();LAST={kind:"lib",id:o.id};saveState();menu(false);
 };
 let PROG=[],rb=null;function msg(t){$("info").textContent=t}
-function mk(pg,title){const o=pages;pages=pg;const m=$("mode").value;let B=blocks(m,title);if(m==="num"&&B.numbered<2)B=blocks("para",title);pages=o;return B.flatMap(b=>chunk(b.t.replace(/[ \t]+/g," "),+$("nb").value).map((t,i,a)=>({t,lab:b.lab,part:i+1,parts:a.length})))}
-function libSlides(o){const src={id:o.id,title:o.title,code:o.code||""};if(o.slides&&o.slides.length)return o.slides.map(s=>({...s,src}));return [coverSlide(src,o.pages)].concat(mk(o.pages,o.title)).map(s=>({...s,src}))}
+function mk(pg,title){const o=pages;pages=pg;const m=$("mode").value;let B=blocks(m,title);if(m==="num"&&B.numbered<2)B=blocks("para",title);pages=o;return B.flatMap(b=>chunk(b.t.replace(/[ \t]+/g," "),maxChars()).map((t,i,a)=>({t,lab:b.lab,part:i+1,parts:a.length})))}
+function libSlides(o){const src={id:o.id,title:o.title,code:o.code||""};if(o.slides&&o.slides.length)return rechunk(o.slides).map(s=>({...s,src}));return [coverSlide(src,o.pages)].concat(mk(o.pages,o.title)).map(s=>({...s,src}))}
 function keepPar(arr,set){let on=false;return arr.filter(x=>{if(x.cover)return true;const n=pnum(x);if(n!==null)on=set.has(n);else if(x.lab)on=false;return on})}
 function itemSlides(it){
   if(it.kind==="lib"){const o=LIB.find(x=>x.id===it.libId);if(!o)return[];const all=libSlides(o);if(!it.par)return all;
@@ -1055,7 +1069,7 @@ function restore(d){if(!d){show();return}restoring=true;try{applySet(d.set);
 }finally{restoring=false}}
 /* ===== Versets lus (saisis par l’équipe technique) ===== */
 let VS=[],SAL=[];
-function verseSlides(list){const max=+$("nb").value,out=[];let g=[],len=0;const src0={id:"versets",title:"Versets lus",code:""};
+function verseSlides(list){const max=maxChars(),out=[];let g=[],len=0;const src0={id:"versets",title:"Versets lus",code:""};
   const flush=()=>{if(!g.length)return;out.push({t:g.map(v=>(v.t?"« "+v.t+" »\n":"")+v.ref).join("\n\n"),vs:g,lab:"",part:1,parts:1,src:{id:"txt-"+g[0].id,title:g.map(v=>v.ref).join(" · "),code:""}});g=[];len=0};
   list.forEach(v=>{const txt=String(v.text||"").replace(/\s+/g," ").trim(),ch=txt?chunk(txt,max):[""];
     if(ch.length>1){flush();ch.forEach((c,i)=>{g=[{id:v.id,ref:v.ref,t:c,part:i>0}];flush()});return}

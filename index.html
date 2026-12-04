@@ -537,11 +537,11 @@ function paint(el,sl){
   el.style.paddingTop=lg?Math.round(H0*.25)+"px":(lt||ti)?"11cqh":"4%";
   t.textContent=blank?"":text;
   /* « FIN » : affiché seulement à l'écran sur la dernière diapo (de la sélection ou de la brochure) — jamais enregistré */
-  {const k=slides.indexOf(sl),nx=k>=0?slides[k+1]:null,fin=!blank&&!cv&&k>=0&&slides.length>1&&(!nx||sid(nx)!==sid(sl)||nx.cover);
-   el._f.style.cssText="position:absolute;left:50%;bottom:"+Math.round(H0*.035)+"px;transform:translateX(-50%);z-index:2;pointer-events:none;font:800 "+Math.round(H0*.042)+"px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.25em;color:#fff;background:rgba(220,38,38,.88);padding:"+Math.round(H0*.012)+"px "+Math.round(H0*.035)+"px "+Math.round(H0*.012)+"px "+Math.round(H0*.045)+"px;border-radius:999px;box-shadow:0 .4cqh 1.6cqh rgba(0,0,0,.35);display:"+(fin?"block":"none")+";animation:"+(fin?"accGlow 2.2s ease-in-out .8s infinite":"none");
+  {const k=slides.indexOf(sl),nx=k>=0?slides[k+1]:null,fin=!blank&&k>=0&&(sl.sal?(!nx||!nx.sal):(!cv&&slides.length>1&&(!nx||sid(nx)!==sid(sl)||nx.cover)));el._fin=fin;
+   el._f.style.cssText="position:absolute;left:50%;bottom:"+Math.round(H0*(sl.sal&&$("dte").checked?.095:.035))+"px;transform:translateX(-50%);z-index:2;pointer-events:none;font:800 "+Math.round(H0*.042)+"px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.25em;color:#fff;background:rgba(220,38,38,.88);padding:"+Math.round(H0*.012)+"px "+Math.round(H0*.035)+"px "+Math.round(H0*.012)+"px "+Math.round(H0*.045)+"px;border-radius:999px;box-shadow:0 .4cqh 1.6cqh rgba(0,0,0,.35);display:"+(fin?"block":"none")+";animation:"+(fin?"accGlow 2.2s ease-in-out .8s infinite":"none");
    if(fin)el.style.paddingBottom=Math.round(H0*.13)+"px"}
   if(cv&&(sl.vs||sl.sal)){const H=el.clientHeight||1,F="'Plus Jakarta Sans','Montserrat',system-ui,sans-serif";
-      el.style.padding=Math.round(H*.07)+"px "+Math.round(H*(sl.vs?.2:.12))+"px "+Math.round(H*.1)+"px";
+      el.style.padding=Math.round(H*.07)+"px "+Math.round(H*(sl.vs?.2:.12))+"px "+Math.round(H*(el._fin?($("dte").checked?.19:.14):.1))+"px";
       const head=(kk,txt)=>{const h=d.createElement("div");h.textContent=txt;h.style.cssText="font:800 "+Math.round(H*.075*kk)+"px "+F+";letter-spacing:.06em;line-height:1.15";t.appendChild(h);
         const r=d.createElement("div");r.style.cssText="width:22%;margin:"+Math.round(H*.02*kk)+"px auto "+Math.round(H*.035*kk)+"px;border-top:"+Math.max(2,Math.round(H*.005*kk))+"px solid currentColor;opacity:.8";t.appendChild(r)};
       const build=kk=>{t.textContent="";

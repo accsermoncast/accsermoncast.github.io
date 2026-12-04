@@ -181,6 +181,9 @@ body.empty .opbar{display:none!important}
 .rccur small,.rcnext small{display:block;color:var(--c);font-weight:800;font-size:12px;margin-bottom:6px}
 #rctxt{font-size:17px;line-height:1.45;max-height:34vh;overflow:auto}#rcnx{font-size:13px;color:var(--mu)}
 .rcb{display:flex;gap:12px}.rcb button{flex:1;font-size:40px;padding:26px 0;border-radius:18px}
+.rctabs{display:flex;gap:6px;margin:4px 0 10px}.rctabs button{flex:1;font-size:13px;padding:9px 4px}.rctabs button.on{background:var(--g);color:#fff;border-color:transparent}
+.rcl{display:flex;flex-direction:column;gap:8px}.rcl button,.rcl .rci{text-align:left;justify-content:flex-start;white-space:normal;padding:12px 14px;font-size:15px}
+.rcl .rci small{display:block;color:var(--mu);font-size:12px;margin-top:2px}#rcp2[hidden],#rcp2 [data-rp][hidden]{display:none}#rcq{margin-bottom:8px;font-size:16px}
 .rcrow{display:flex;gap:8px}.rcrow>*{flex:1;min-width:0}.rcrow input{text-align:center;font-size:18px}
 /* ----- rôle Membre (consultation) ----- */
 body.r-membre .eq-only,body.r-membre .ribbon,body.r-membre #proj,body.r-membre #rbt,body.r-membre .app .thumbs{display:none!important}
@@ -281,6 +284,16 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
 <div class="rcnext"><small>Suivante</small><span id="rcnx">—</span></div>
 <div class="rcb"><button id="rcp" type="button">◀</button><button id="rcn" class="p" type="button">▶</button></div>
 <div class="rcrow"><button id="rcb" type="button">⬛ Écran noir</button><input id="rcg" type="text" inputmode="numeric" placeholder="§ n°" autocomplete="off"><button id="rcgo" type="button">Aller</button></div>
+<div class="rcrow"><input id="rcs" type="text" placeholder="§ à lire : ex. 10-15" autocomplete="off"><button id="rcsok" type="button">🎯 Sélection</button><button id="rcsx" type="button">Tout</button></div>
+<button id="rcpick" class="p w" type="button">📂 Choisir ce qu’on projette</button>
+<div id="rcp2" hidden>
+<div class="rctabs"><button type="button" data-r="ed" class="on">📜 Écriture du jour</button><button type="button" data-r="pr">📖 Prédications</button><button type="button" data-r="au">➕ Autres</button></div>
+<div data-rp="ed"><div id="rcprog" class="rcl"></div><button id="rcpall" class="w" type="button" style="margin-top:8px">▶ Projeter toute l’Écriture du jour</button></div>
+<div data-rp="pr" hidden><input id="rcq" type="text" placeholder="🔍 Titre ou code (ex. 63-0317)" autocomplete="off"><div id="rcres" class="rcl"></div></div>
+<div data-rp="au" hidden><div class="rcl">
+<button type="button" data-cmd="vs">📖 Écritures lues</button><button type="button" data-cmd="sal">🤝 Salutations fraternelles</button><button type="button" data-cmd="att">⏳ Écran d’attente</button><button type="button" data-cmd="home">🏠 Fermer la brochure (accueil)</button>
+</div></div>
+</div>
 </div></div>
 <div id="gate"><div class="gbox">
 <img id="glogo" alt="">
@@ -780,11 +793,19 @@ let RC="",RCH=null,RCT=null,RCLAST=0,RCOPEN=false;
 function rcToken(){if(!RC){RC=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"");saveState()}return RC}
 function rcStart(){if(!SB||!ME||RCH||isMembre()||typeof SB.channel!=="function")return;try{
   RCH=SB.channel("rc-"+rcToken(),{config:{broadcast:{self:false}}});
-  RCH.on("broadcast",{event:"cmd"},m=>{if(RCOPEN)return;const a=(m.payload||{});if(!slides.length)return;
-      if(a.a==="next")go(cur+1);else if(a.a==="prev")go(cur-1);else if(a.a==="blank"){blank=!blank;show()}else if(a.a==="go")goPar(+a.n);rcState(true)})
+  RCH.on("broadcast",{event:"cmd"},m=>{if(RCOPEN)return;const a=(m.payload||{});
+      if(rcCmd(a))return;if(!slides.length)return;if(a.a==="next")go(cur+1);else if(a.a==="prev")go(cur-1);else if(a.a==="blank"){blank=!blank;show()}else if(a.a==="go")goPar(+a.n);
+      else if(a.a==="sel")setSel(a.txt||"");rcState(true)})
     .on("broadcast",{event:"hello"},()=>{if(!RCOPEN)rcState(true)})
     .on("broadcast",{event:"etat"},m=>{if(RCOPEN)rcShow(m.payload||{})});
   RCH.subscribe()}catch(e){RCH=null}}
+/* commandes « choisir ce qu’on projette », exécutées sur l’ordinateur du projecteur */
+function rcCmd(a){const done=()=>{setTimeout(()=>rcState(true),50);return true};
+  if(a.a==="open"){const o=LIB.find(x=>x.id===a.id);if(!o){msg("Brochure introuvable sur cet ordinateur.");return true}if(dirty)saveEdits();openS(o);if(a.par)setSel(a.par);return done()}
+  if(a.a==="prog"){const it=PROG.find(x=>x.id===a.id);if(!it)return true;if(dirty)saveEdits();LAST={kind:"item",id:it.id};run(()=>itemSlides(it),it.title);saveState();return done()}
+  if(a.a==="progall"){if(!PROG.length)return true;if(dirty)saveEdits();LAST={kind:"prog"};run(()=>PROG.flatMap(itemSlides),"Programme du jour");saveState();return done()}
+  if(a.a==="vs"){$("vall").click();return done()}if(a.a==="sal"){$("sall").click();return done()}if(a.a==="att"){$("wgo").click();return done()}
+  if(a.a==="home"){closeWork();return done()}return false}
 function rcStop(){try{RCH&&RCH.unsubscribe()}catch(e){}RCH=null}
 function rcState(force){if(!RCH||RCOPEN)return;clearTimeout(RCT);RCT=setTimeout(()=>{const s=slides[cur];
   try{RCH.send({type:"broadcast",event:"etat",payload:{n:slides.length,i:cur,lab:s?(s.cover?"Diapo de titre":s.att?"Écran d’attente":s.sal?"Salutations":s.vs?"Écritures lues":s.lab?s.lab+(s.parts>1?" · "+s.part+"/"+s.parts:""):"Diapo "+(cur+1)):"",
@@ -792,9 +813,25 @@ function rcState(force){if(!RCH||RCOPEN)return;clearTimeout(RCT);RCT=setTimeout(
 setInterval(()=>{if(slides.length&&!RCOPEN)rcState(true)},6000);
 function rcShow(p){RCLAST=Date.now();$("rcst").textContent="✓ Ordinateur connecté"+(p.proj?" · projection ouverte":" · projection fermée")+(p.blank?" · ÉCRAN NOIR":"");$("rcst").className="ok";
   $("rclab").textContent=(p.title?p.title+" — ":"")+(p.lab||"")+(p.n?"  ("+(p.i+1)+"/"+p.n+")":"");$("rctxt").textContent=p.n?(p.t||""):"Aucune diapositive ouverte sur l’ordinateur.";$("rcnx").textContent=p.nx||"—";$("rcb").textContent=p.blank?"☀️ Rallumer":"⬛ Écran noir"}
-function rcSend(a,n){if(!RCH){msg("Télécommande indisponible (connexion).");return}try{RCH.send({type:"broadcast",event:"cmd",payload:{a,n}})}catch(e){}}
+function rcSend(a,n,x){if(!RCH){msg("Télécommande indisponible (connexion).");return}try{RCH.send({type:"broadcast",event:"cmd",payload:Object.assign({a,n},x||{})})}catch(e){}}
 function rcOpen(){rcStart();RCOPEN=true;menu(false);$("remote").hidden=false;$("rcst").textContent="Recherche de l’ordinateur…";$("rcst").className="";try{RCH&&RCH.send({type:"broadcast",event:"hello",payload:{}})}catch(e){}
   setTimeout(()=>{if(RCOPEN&&Date.now()-RCLAST>4000){$("rcst").textContent="Aucun ordinateur trouvé : ouvrez ACC SermonCast avec le même compte sur l’ordinateur du projecteur.";$("rcst").className=""}},4500)}
+function rcProgList(){const L=$("rcprog");L.innerHTML="";if(!PROG.length){L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"L’Écriture du jour est vide."}));return}
+  if(PCULTE)L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"📅 Culte du "+culteLabel(PCULTE)}));
+  PROG.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="rci";const o=LIB.find(x=>x.id===it.libId);b.textContent="▶ "+(it.kind==="lib"?"📖 ":"📜 ")+it.title;
+    const sm=document.createElement("small");sm.textContent=(o&&o.code?o.code:"")+(it.par?"  ·  § "+it.par:"  ·  toute la brochure");b.append(sm);b.onclick=()=>{rcSend("prog",0,{id:it.id});rcPickClose()};L.append(b)})}
+function rcSearch(){const raw=$("rcq").value.trim(),L=$("rcres");L.innerHTML="";const qn=norm(raw),tk=qn.split(/\s+/).filter(Boolean);
+  const hits=(raw?LIB.map(o=>({o,s:sgScore(o,tk,qn)})).filter(x=>x.s>=0).sort((a,b)=>b.s-a.s):LIB.map(o=>({o,s:(HIST.find(h=>h.id===o.id)||{}).at||0})).sort((a,b)=>b.s-a.s)).slice(0,25);
+  if(!raw)L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"Dernières brochures ouvertes :"}));
+  if(!hits.length)L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"Aucune brochure ne correspond."}));
+  hits.forEach(({o})=>{const b=document.createElement("button");b.type="button";b.className="rci";b.append("▶ ",hl(o.title,tk));const sm=document.createElement("small");sm.append(hl(o.code||"",tk));const dt=sermonDate(o.code);if(dt)sm.append(" · "+dt);b.append(sm);
+    b.onclick=()=>{const par=$("rcs").value.replace(/§/g,"").trim();rcSend("open",0,{id:o.id,par});rcPickClose()};L.append(b)})}
+function rcPickClose(){$("rcp2").hidden=true;$("rcpick").textContent="📂 Choisir ce qu’on projette"}
+$("rcpick").onclick=()=>{const h=!$("rcp2").hidden;if(h){rcPickClose();return}$("rcp2").hidden=false;$("rcpick").textContent="✕ Fermer le choix";setTimeout(()=>$("rcpick").scrollIntoView({behavior:"smooth",block:"start"}),60);pollProg(true).then(rcProgList);rcProgList();rcSearch()};
+document.querySelectorAll(".rctabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".rctabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("#rcp2 [data-rp]").forEach(p=>p.hidden=p.dataset.rp!==b.dataset.r);if(b.dataset.r==="pr")setTimeout(()=>$("rcq").focus(),50)});
+$("rcpall").onclick=()=>{rcSend("progall");rcPickClose()};let RCQT=null;$("rcq").addEventListener("input",()=>{clearTimeout(RCQT);RCQT=setTimeout(rcSearch,150)});$("rcq").addEventListener("keydown",e=>e.stopPropagation());
+document.querySelectorAll("#rcp2 [data-cmd]").forEach(b=>b.onclick=()=>{rcSend(b.dataset.cmd);rcPickClose()});
+$("rcsok").onclick=()=>{const v=$("rcs").value.replace(/§/g,"").trim();if(v)rcSend("sel",0,{txt:v})};$("rcsx").onclick=()=>{$("rcs").value="";rcSend("sel",0,{txt:""})};$("rcs").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")$("rcsok").click()});
 $("rcopen").onclick=rcOpen;$("rcx").onclick=()=>{RCOPEN=false;$("remote").hidden=true};
 $("rcn").onclick=()=>rcSend("next");$("rcp").onclick=()=>rcSend("prev");$("rcb").onclick=()=>rcSend("blank");
 $("rcgo").onclick=()=>{const n=parseInt($("rcg").value,10);if(n){rcSend("go",n);$("rcg").value=""}};$("rcg").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")$("rcgo").click()};

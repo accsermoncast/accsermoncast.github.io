@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; connect-src https://ncpndcqndabyykoyuzuj.supabase.co; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Suivez en direct le culte de l'Assemblée Chrétienne de Chartres, et le programme du prochain culte.">
+<meta property="og:title" content="Culte en direct — Assemblée Chrétienne de Chartres">
+<meta property="og:description" content="Le direct du culte et le programme du prochain culte, sans inscription.">
+<meta property="og:image" content="https://accsermoncast.github.io/icone-512.png">
+<meta name="theme-color" content="#0b0c1f">
+<title>Culte en direct — Assemblée Chrétienne de Chartres</title>
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>
+:root{--bg:#0b0c1f;--pn:#171a3a;--bd:#2b3066;--tx:#eef0ff;--mu:#9aa0d6;--g:linear-gradient(135deg,#8b5cf6 0%,#6366f1 45%,#3b82f6 100%);--red:#ef4444;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,rgba(139,92,246,.22),transparent 60%),radial-gradient(900px 500px at 110% 10%,rgba(59,130,246,.18),transparent 60%),var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header img{width:48px;height:48px;border-radius:12px}
+header h1{font-size:1.15rem;margin:0;line-height:1.25}
+header p{margin:0;color:var(--mu);font-size:.9rem}
+.card{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:1rem;margin:0 0 10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.etat{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:700;margin-bottom:12px}
+.pt{width:12px;height:12px;border-radius:50%;background:#6b7280;flex:0 0 auto}
+.live .pt{background:var(--red);box-shadow:0 0 0 0 rgba(239,68,68,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.video{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-bottom:12px}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.btn{display:block;text-align:center;text-decoration:none;color:#fff;background:var(--g);padding:12px 16px;border-radius:12px;font-weight:700;margin-top:8px}
+.btn.sec{background:transparent;border:1px solid var(--bd);color:var(--tx);font-weight:600}
+.live .btn.yt{background:var(--red)}
+.big{font-size:1.15rem;font-weight:700;margin:0 0 6px}
+.li{margin:4px 0;color:var(--tx)}
+.li b{color:var(--mu);font-weight:600}
+ul{margin:8px 0 0;padding-left:20px}
+ul li{margin:4px 0}
+.mu{color:var(--mu);font-size:.9rem}
+footer{text-align:center;color:var(--mu);font-size:.85rem;margin-top:18px}
+footer a{color:var(--mu)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="icone-192.png" alt="">
+  <div><h1>Assemblée Chrétienne de Chartres</h1><p>Culte en direct</p></div>
+</header>
+
+<section class="card" id="direct" aria-live="polite">
+  <div class="etat"><span class="pt"></span><span id="etat">Vérification du direct…</span></div>
+  <div class="video" id="video" hidden></div>
+  <a class="btn yt" id="yt" href="https://www.youtube.com/@assembleechretiennedechartres" target="_blank" rel="noopener">▶ Ouvrir notre chaîne YouTube</a>
+  <p class="mu" id="maj"></p>
+</section>
+
+<section class="card" id="prochain" hidden>
+  <h2 id="ptitre">Prochain culte</h2>
+  <p class="big" id="pdate"></p>
+  <p class="li" id="ppred" hidden></p>
+  <p class="li" id="plieu" hidden></p>
+  <div id="pecr" hidden><p class="li"><b>📜 Écriture du jour</b></p><ul id="pliste"></ul></div>
+</section>
+
+<section class="card" id="dernier" hidden>
+  <h2>Revoir</h2>
+  <p class="li" id="dtxt"></p>
+  <a class="btn sec" id="dlien" target="_blank" rel="noopener">▶ Revoir le dernier culte</a>
+</section>
+
+<footer>Cette page se met à jour toute seule. <br><a href="./">Espace des membres (ACC SermonCast)</a></footer>
+</main>
+<script>
+/* ACC SermonCast — page publique « Culte en direct » (v6, 05/12/2026)
+   Aucune connexion : n'utilise que la clé publique du site.
+   Ne lit que : l'état du direct (fonction live-status) et le résumé public du prochain culte (fonction culte_public). */
+const SB="https://ncpndcqndabyykoyuzuj.supabase.co";
+const ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jcG5kY3FuZGFieXlrb3l1enVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzEzNjgsImV4cCI6MjExMTcwNzM2OH0.fm1CEuUy_KlT45G7khlX_W8xAX29mCBVWChyLdqlDMY";
+const CHAINE="https://www.youtube.com/@assembleechretiennedechartres";
+const H={apikey:ANON,Authorization:"Bearer "+ANON};
+const $=id=>document.getElementById(id);
+let videoActuelle="";
+
+function idVideo(u){try{const x=new URL(u);if(!/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(x.hostname))return"";
+  if(x.hostname.endsWith("youtu.be"))return x.pathname.slice(1).split("/")[0];
+  if(x.searchParams.get("v"))return x.searchParams.get("v");const m=x.pathname.match(/\/(live|embed|shorts)\/([\w-]{6,})/);return m?m[2]:""}catch(e){return""}}
+function sur(u){return /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(u||"")?u:""}
+function dateFr(jour){const d=new Date(jour+"T12:00:00");const t=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});return t.charAt(0).toUpperCase()+t.slice(1)}
+function quand(jour){const a=new Date(),j=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+  if(jour===j(a))return"Aujourd’hui";const b=new Date(a);b.setDate(a.getDate()+1);if(jour===j(b))return"Demain";return dateFr(jour)}
+
+async function direct(){
+  try{const r=await fetch(SB+"/functions/v1/live-status",{headers:H,cache:"no-store"});const d=await r.json();
+    const live=!!(d&&d.live),url=sur(d&&d.url);document.body.classList.toggle("live",live);$("direct").classList.toggle("live",live);
+    $("etat").textContent=live?"🔴 Le culte est en direct":"Pas de direct en ce moment";
+    const id=live?idVideo(url):"";
+    if(id&&id!==videoActuelle){videoActuelle=id;const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&mute=1&playsinline=1";
+      f.title="Direct du culte";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";$("video").replaceChildren(f)}
+    if(!id){videoActuelle="";$("video").replaceChildren()}
+    $("video").hidden=!id;
+    const a=$("yt");a.href=live&&url?url:CHAINE;a.textContent=live?"▶ Regarder sur YouTube":"▶ Ouvrir notre chaîne YouTube";
+    $("maj").textContent="Vérifié à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+(live?"":" · la page s’actualise toute seule.");
+  }catch(e){$("etat").textContent="Impossible de vérifier le direct pour l’instant";$("maj").textContent="Nouvel essai dans une minute."}}
+
+async function programme(){
+  try{const r=await fetch(SB+"/rest/v1/rpc/culte_public",{method:"POST",headers:{...H,"Content-Type":"application/json"},body:"{}",cache:"no-store"});if(!r.ok)throw r.status;const d=await r.json();
+    const p=d&&d.prochain;$("prochain").hidden=!p;
+    if(p){$("ptitre").textContent=p.en_cours?"Culte du jour":"Prochain culte";
+      $("pdate").textContent=quand(p.jour)+" · culte du "+p.periode;
+      const pr=(p.predicateur||"").trim(),li=(p.lieu||"").trim();
+      $("ppred").hidden=!pr;$("ppred").textContent="🎤 "+pr;$("plieu").hidden=!li;$("plieu").textContent="📍 "+li;
+      const L=Array.isArray(p.ecriture)?p.ecriture:[];$("pecr").hidden=!L.length;
+      $("pliste").replaceChildren(...L.map(i=>{const x=document.createElement("li");x.textContent=(i.code?i.code+" · ":"")+i.titre+(i.par?" (§ "+i.par+")":"");return x}))}
+    const k=d&&d.dernier,u=sur(k&&k.url);$("dernier").hidden=!u;
+    if(u){$("dlien").href=u;$("dtxt").textContent="Culte du "+k.periode+", "+dateFr(k.jour).toLowerCase()+"."}
+  }catch(e){}}
+
+function tout(){direct();programme()}
+tout();
+setInterval(()=>{if(!document.hidden)direct()},60000);
+setInterval(()=>{if(!document.hidden)programme()},300000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tout()});
+</script>
+</body>
+</html>

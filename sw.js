@@ -2,7 +2,7 @@
    - la page est prise sur Internet quand c'est possible, sinon la dernière copie est utilisée ;
    - les bibliothèques (pdf.js, Supabase, polices…) sont gardées sur l'appareil ;
    - les données de l'église (Supabase) ne sont jamais mises en cache ici. */
-const CACHE = "acc-sermoncast-v6";
+const CACHE = "acc-sermoncast-v7";
 const LIBS = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
@@ -11,7 +11,7 @@ const LIBS = [
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
 ];
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
- 
+
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
     await c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icone-192.png", "./icone-512.png"]).catch(() => {});
@@ -19,11 +19,11 @@ self.addEventListener("install", e => {
   }));
   self.skipWaiting();
 });
- 
+
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim()));
 });
- 
+
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET") return;
@@ -49,7 +49,7 @@ self.addEventListener("fetch", e => {
     })));
   }
 });
- 
+
 // ----- Notifications : « le direct commence » et rappel la veille du culte -----
 self.addEventListener("push", e => {
   let d = {};
@@ -63,10 +63,9 @@ self.addEventListener("push", e => {
     data: { url: d.url || self.registration.scope }
   }));
 });
- 
+
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
   e.waitUntil(clients.openWindow(url));
 });
- 

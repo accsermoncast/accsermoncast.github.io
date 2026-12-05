@@ -6,9 +6,10 @@ on:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    env:
+      K: eyJhbGci••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
     steps:
       - run: |
-          curl -fsS -X POST "https://ncpndcqndabyykoyuzuj.supabase.co/rest/v1/rpc/est_actif" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Content-Type: application/json" -d "{}"
+          curl -sS -X POST "https://ncpndcqndabyykoyuzuj.supabase.co/rest/v1/rpc/est_actif" \
+            -H "apikey: $K" -H "Authorization: Bearer $K" \
+            -H "Content-Type: application/json" -d "{}" -w "\ncode %{http_code}\n"

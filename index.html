@@ -295,10 +295,12 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
 #salle{position:fixed;inset:0;z-index:2147483000;background:#000;cursor:none}#sallein{width:100%;height:100%}#salle[hidden],body.locked #salle{display:none!important}
 body.salle-on{overflow:hidden}
 #rcsalle.on{background:#16a34a;color:#fff;border-color:transparent}
+#netst{position:fixed;left:12px;bottom:12px;z-index:70;background:#b45309;color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3)}#netst[hidden]{display:none}
 </style>
 </head>
 <body class="locked">
 <div id="gobuf" hidden></div>
+<div id="netst" hidden>📴 Hors ligne</div>
 <div id="salle" hidden title="Écran de la salle : Échap pour revenir à l’appli"><div id="sallein"></div></div>
 <div id="remote" hidden><div class="rcw">
 <div class="rch"><b>📱 Télécommande</b><span id="rcst">Recherche de l’ordinateur…</span><button id="rcx" type="button">✕ Fermer</button></div>
@@ -432,6 +434,7 @@ body.salle-on{overflow:hidden}
 <div class="dh"><b>Menu</b><button id="home" type="button" title="Revenir à l’accueil (ferme la brochure ouverte)">🏠 Accueil</button><button id="mclose" type="button" aria-label="Fermer le menu">✕</button></div>
 <div class="who" id="who"></div>
 <div id="pushrow" style="padding:8px 16px 0" hidden><button id="pushbtn" class="w" type="button">🔔 Me prévenir (direct + rappel du culte)</button></div>
+<div style="padding:8px 16px 0" class="eq-only"><button id="offprep" class="w" type="button" title="Garder sur cet appareil tout ce qu’il faut pour projeter sans Internet">📥 Préparer le culte hors ligne</button></div>
 <div style="padding:8px 16px 0"><button id="pubdir" class="w" type="button" title="Page sans compte : le direct et le prochain culte">📺 Partager la page « Culte en direct »</button></div>
 <div style="padding:8px 16px 0" class="eq-only"><button id="rcopen" class="w" type="button" title="Piloter les diapositives depuis ce téléphone">📱 Télécommande</button></div>
 <div class="nav" role="tablist">
@@ -901,7 +904,7 @@ const rcBuzz=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
   z.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){rcBuzz();rcSend(dx<0?"next":"prev")}},{passive:true})}
 function rcSend(a,n,x){if(!RCH){msg("Télécommande indisponible (connexion).");return}try{RCH.send({type:"broadcast",event:"cmd",payload:Object.assign({a,n},x||{})})}catch(e){}}
 function rcOpen(){rcStart();RCOPEN=true;rcWake(true);rcClock();menu(false);$("remote").hidden=false;$("rcst").textContent="Recherche de l’ordinateur…";$("rcst").className="";try{RCH&&RCH.send({type:"broadcast",event:"hello",payload:{}})}catch(e){}
-  setTimeout(()=>{if(RCOPEN&&Date.now()-RCLAST>4000){$("rcst").textContent="Aucun ordinateur trouvé : ouvrez ACC SermonCast avec le même compte sur l’ordinateur du projecteur.";$("rcst").className=""}},4500)}
+  setTimeout(()=>{if(RCOPEN&&Date.now()-RCLAST>4000){$("rcst").textContent=!navigator.onLine?"📴 Ce téléphone n’a pas Internet : la télécommande a besoin d’Internet (Wi-Fi ou 4G) sur le téléphone ET sur l’ordinateur.":"Aucun ordinateur trouvé : vérifiez qu’il est connecté à Internet et ouvert avec le même compte.";$("rcst").className=""}},4500)}
 function rcProgList(){const L=$("rcprog");L.innerHTML="";if(!PROG.length){L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"L’Écriture du jour est vide."}));return}
   if(PCULTE)L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"📅 Culte du "+culteLabel(PCULTE)}));
   PROG.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="rci";const o=LIB.find(x=>x.id===it.libId);b.textContent="▶ "+(it.kind==="lib"?"📖 ":"📜 ")+it.title;
@@ -940,7 +943,7 @@ function repaint(){const sl=slides[cur]||{t:""};paint($("prev"),sl);if(pw&&!pw.c
 /* ===== Écran de salle (v9) : la fenêtre de l’appli devient l’écran du projecteur, pilotée par la télécommande ===== */
 var SALLE=false;
 function salle(on,geste){SALLE=!!on;try{localStorage.setItem("acc-salle",SALLE?"1":"")}catch(e){}
-  $("salle").hidden=!SALLE;document.body.classList.toggle("salle-on",SALLE);$("sallebtn").classList.toggle("p",SALLE);
+  $("salle").hidden=!SALLE;document.body.classList.toggle("salle-on",SALLE);try{netUI()}catch(e){}$("sallebtn").classList.toggle("p",SALLE);
   if(SALLE){try{menu(false)}catch(e){}if(geste&&!document.fullscreenElement)try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
   else if(geste&&document.fullscreenElement)try{document.exitFullscreen()}catch(e){}
   show();rcState(true)}
@@ -1319,8 +1322,34 @@ async function loadAll(){
   if(st&&!st.fd1){st.fd1=1;st.set=Object.assign({},st.set||{},{fref:"i:acc"});st.fb={};pend=true}
   LIB=lib;PROG=pr;HIST=(st&&Array.isArray(st.hist))?st.hist:[];VS=(st&&Array.isArray(st.vs))?st.vs:[];SAL=(st&&Array.isArray(st.sal))?st.sal:[];WAIT=(st&&st.wait)||{start:"10:00",ann:"",vs:true};RC=(st&&st.rc)||RC;waitUI();FB=(st&&st.fb&&typeof st.fb==="object")?st.fb:{};
   renderLib();renderProg();restore(st);loadFonds();rcStart();
-  if(off)msg("Hors ligne : affichage de la dernière copie enregistrée sur cet appareil. Les changements ne seront pas partagés.");
+  if(off)msg("📴 Hors ligne : vous projetez avec la copie enregistrée sur cet appareil. Les changements seront partagés au retour d’Internet.");
+  else setTimeout(()=>prepHorsLigne(true),4000);
 }
+/* ===== Hors ligne renforcé (v11) ===== */
+async function prepHorsLigne(quiet){const b=$("offprep");if(b&&!quiet){b.disabled=true;b.textContent="⏳ Préparation…"}
+  let persist=false,nb=0,manque=[];
+  try{
+    // 1) demander au navigateur de ne jamais effacer les données de l’appli
+    try{if(navigator.storage&&navigator.storage.persist)persist=(await navigator.storage.persisted())||(await navigator.storage.persist())}catch(e){}
+    // 2) toutes les brochures et l’Écriture du jour sur l’appareil
+    await idb();const all=await dbAll(),have=new Set(all.map(o=>o.id));
+    for(const o of LIB){if(!have.has(o.id))await new Promise(r=>{dbOp(st=>st.put(o));setTimeout(r,0)})}nb=LIB.length;
+    dbOp(st=>st.put({id:"__prog__",items:PROG,culte:PCULTE,at:PROGAT}));
+    manque=PROG.filter(it=>it.kind==="lib"&&it.libId&&!LIB.some(o=>o.id===it.libId)).map(it=>it.title);
+    // 3) l’appli elle-même et ses pages (gardées par le service hors ligne)
+    await Promise.all(["./","./index.html","./direct.html","./manifest.webmanifest","./icone-192.png"].map(u=>fetch(u,{cache:"reload"}).catch(()=>null)));
+    // 4) le fond d’écran choisi
+    try{if(S&&S.img&&!String(S.img).startsWith("data:"))await fetch(S.img).catch(()=>null)}catch(e){}
+    try{localStorage.setItem("acc-horsligne",String(Date.now()))}catch(e){}
+    if(!quiet)msg("📥 Prêt sans Internet sur cet appareil : "+nb+" brochure"+(nb>1?"s":"")+", l’Écriture du jour ("+PROG.length+")"+(PCULTE?" du culte du "+culteLabel(PCULTE):"")+", les versets, les salutations et l’écran d’attente."
+      +(manque.length?" ⚠️ Absente(s) de la bibliothèque : "+manque.join(", ")+".":"")+(persist?"":" (Le navigateur n’a pas garanti la conservation : ouvrez l’appli au moins une fois par semaine.)"))}
+  catch(e){if(!quiet)msg("⚠️ Préparation incomplète : "+((e&&e.message)||e))}
+  finally{if(b){b.disabled=false;b.textContent="📥 Préparer le culte hors ligne"}netUI()}}
+function netUI(){const off=!navigator.onLine;$("netst").hidden=!off||SALLE;document.body.classList.toggle("offline",off)}
+addEventListener("offline",()=>{netUI();if(!document.body.classList.contains("locked"))msg("📴 Internet coupé : la projection continue avec la copie de cet appareil. La télécommande du téléphone ne fonctionne plus : utilisez le clavier ou une télécommande de présentation (flèches, B = écran noir, chiffres + Entrée = aller au §).")});
+addEventListener("online",()=>{netUI();if(document.body.classList.contains("locked"))return;msg("🌐 Internet est revenu : envoi des changements en attente.");
+  try{flushRec()}catch(e){}try{flushState()}catch(e){}try{pollProg(true);pollLib()}catch(e){}try{rcStop();rcStart()}catch(e){}setTimeout(()=>{try{checkLive()}catch(e){}},1500)});
+try{netUI()}catch(e){}
 function restore(d){if(!d){show();return}restoring=true;try{applySet(d.set);
   SEL=d.sel&&d.sel.txt?{id:d.sel.id,txt:d.sel.txt,set:parseSel(d.sel.txt)}:null;
   const L=d.last;let ok=false;
@@ -1611,11 +1640,14 @@ function gmsg(t,ok){$("ge").textContent=t||"";$("ge").className=ok?"ok":""}
 document.querySelectorAll("#gtabs button").forEach(b=>b.onclick=()=>gview(b.dataset.g));
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>gview("gin"));
 $("gfgl").onclick=()=>{$("fem").value=$("gem").value;gview("gfg")};
-const net=e=>/fetch|network|Failed/i.test(String(e&&(e.message||e)));
+const net=e=>/fetch|network|Failed|Load failed|timeout/i.test(String(e&&(e.message||e)));
+/* session enregistrée sur l’appareil, même expirée, pour travailler sans Internet (v11) */
+async function sessionLocale(){try{const r=await SB.auth.getSession();if(r&&r.data&&r.data.session)return r.data.session}catch(e){}
+  try{for(const k of Object.keys(localStorage))if(/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)||"null"),x=v&&(v.currentSession||v);if(x&&x.user&&x.user.id)return x}}catch(e){}return null}
 async function afterLogin(){let p=null;
   try{const gu=await SB.auth.getUser();if(gu&&gu.error&&net(gu.error))throw gu.error;const u=gu&&gu.data&&gu.data.user;if(!u){lock();return}
     const r=await SB.from("profils").select("*").eq("id",u.id).maybeSingle();if(r.error)throw r.error;p=r.data||{id:u.id,email:u.email,prenom:"",nom:"",role:"technique",statut:"attente"}}
-  catch(e){if(net(e)){try{const ses=(await SB.auth.getSession()).data.session,c=JSON.parse(localStorage.getItem("acc-me")||"null");
+  catch(e){if(net(e)){try{const ses=await sessionLocale(),c=JSON.parse(localStorage.getItem("acc-me")||"null");
       if(ses&&c&&c.id===ses.user.id&&c.statut==="actif"){setMe(c);gmsg("");await enter();msg("📴 Hors ligne : vous travaillez avec la copie enregistrée sur cet appareil.");return}}catch(x){}}
     lock();gmsg(net(e)?"Pas de connexion Internet.":"Erreur : "+((e&&e.message)||e));return}
   if(p.statut!=="actif"){lock();gview("gwait");$("gwm").textContent=p.statut==="refuse"?"Votre accès à ACC SermonCast n’a pas été accordé ou a été retiré. Contactez l’administrateur si vous pensez qu’il s’agit d’une erreur.":"Bonjour"+(p.prenom?" "+p.prenom:"")+" ! Votre adresse est confirmée ✓. Votre compte doit maintenant être validé par l’administrateur. Revenez un peu plus tard, puis cliquez sur « Vérifier à nouveau ».";return}
@@ -1647,7 +1679,8 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 (async()=>{
   if(!SB){setMe({id:"local",prenom:"",nom:"",email:"",role:"admin",statut:"actif"});document.body.classList.remove("locked");$("out").hidden=true;await loadAll();if(!LIB.length)msg("Mode local (base de données non configurée) : les données restent sur cet appareil.");return}
   const herr=/error_description=([^&]+)/.exec(URLH);
-  let s=null;try{s=(await SB.auth.getSession()).data.session}catch(e){}
+  let s=null,se=null;try{const r=await SB.auth.getSession();s=r.data.session;se=r.error}catch(e){se=e}
+  if(!s&&(!navigator.onLine||(se&&net(se))))s=await sessionLocale();   // hors ligne : on garde la dernière connexion
   if(URLH.length>1)try{history.replaceState(null,"",SITE+location.search)}catch(e){}
   if(s&&RECOV){lock();gview("gnp","",true)}else if(s)await afterLogin();else{lock();if(herr)gmsg("Lien invalide ou expiré : "+decodeURIComponent(herr[1].replace(/\+/g," "))+". Recommencez la demande.")}
   SB.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&!document.body.classList.contains("locked"))lock();if(ev==="PASSWORD_RECOVERY"){lock();gview("gnp")}});
@@ -1745,6 +1778,7 @@ $("pushbtn").onclick=async()=>{const b=$("pushbtn");
   finally{b.disabled=false;pushUI()}};
 {const _setMe=setMe;setMe=function(p){_setMe(p);pushUI()}}
 /* ===== Page publique « Culte en direct » (v6) ===== */
+$("offprep").onclick=()=>prepHorsLigne(false);
 $("pubdir").onclick=async()=>{const u=location.origin+location.pathname.replace(/[^/]*$/,"")+"direct.html";
   try{if(navigator.share){await navigator.share({title:"Culte en direct — Assemblée Chrétienne de Chartres",url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(u);alertMsg("🔗 Lien copié : "+u+" (à coller dans WhatsApp, un mail…). Aucun compte n’est nécessaire pour l’ouvrir.")}catch(e){alertMsg("Lien de la page publique : "+u)}};

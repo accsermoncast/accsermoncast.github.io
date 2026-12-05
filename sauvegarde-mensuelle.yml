@@ -1,0 +1,115 @@
+# ACC SermonCast — sauvegarde automatique de la base, le 1er de chaque mois
+# À placer dans le dépôt du site : .github/workflows/sauvegarde-mensuelle.yml
+#
+# Secrets nécessaires (Settings > Secrets and variables > Actions) :
+#   SAUVEGARDE_CLE           = la clé du robot (lecture seule, vérifiée par Supabase)
+#   SAUVEGARDE_MOT_DE_PASSE  = le mot de passe qui protège le fichier de sauvegarde
+#
+# Résultat : onglet Actions > « Sauvegarde mensuelle » > dernière exécution > Artifacts.
+# Le fichier .7z s'ouvre avec 7-Zip (Windows) ou Keka (Mac), avec le mot de passe.
+# Le dépôt est public : la sauvegarde est donc TOUJOURS chiffrée avant d'être déposée.
+
+name: Sauvegarde mensuelle
+
+on:
+  schedule:
+    - cron: "0 4 1 * *"      # le 1er du mois, vers 5 h (heure de Paris)
+  workflow_dispatch:          # bouton « Run workflow » pour la lancer à la main
+
+permissions:
+  contents: write             # pour noter la date (garde les robots du dépôt actifs)
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lire la base (lecture seule)
+        env:
+          SAUVEGARDE_CLE: ${{ secrets.SAUVEGARDE_CLE }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, time, datetime, urllib.request, urllib.error
+          SB = "https://ncpndcqndabyykoyuzuj.supabase.co"
+          ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jcG5kY3FuZGFieXlrb3l1enVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzEzNjgsImV4cCI6MjExMTcwNzM2OH0.fm1CEuUy_KlT45G7khlX_W8xAX29mCBVWChyLdqlDMY"
+          CLE = os.environ.get("SAUVEGARDE_CLE", "").strip()
+          if not CLE:
+              print("::error::Le secret SAUVEGARDE_CLE est absent (Settings > Secrets and variables > Actions).")
+              sys.exit(1)
+
+          def lot(table, depuis, nombre):
+              corps = json.dumps({"p_cle": CLE, "p_table": table, "p_depuis": depuis, "p_nombre": nombre}).encode()
+              req = urllib.request.Request(SB + "/rest/v1/rpc/sauvegarde_lire", data=corps, method="POST",
+                  headers={"apikey": ANON, "Authorization": "Bearer " + ANON, "Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  return json.load(r)
+
+          def table(nom, nombre):
+              lignes, depuis, essais = [], 0, 0
+              while True:
+                  try:
+                      page = lot(nom, depuis, nombre)
+                      essais = 0
+                  except urllib.error.HTTPError as e:
+                      texte = e.read().decode("utf-8", "replace")[:300]
+                      if "accès refusé" in texte or "acc\\u00e8s refus\\u00e9" in texte:
+                          print("::error::Clé refusée par Supabase : vérifiez le secret SAUVEGARDE_CLE.")
+                          sys.exit(1)
+                      if "57014" in texte and nombre > 1:      # trop lourd d'un coup : on réduit
+                          nombre = max(1, nombre // 2); continue
+                      essais += 1
+                      if essais > 4:
+                          print(f"::error::{nom} : {e.code} {texte}"); sys.exit(1)
+                      time.sleep(15 * essais); continue
+                  except Exception as e:
+                      essais += 1
+                      if essais > 4:
+                          print(f"::error::{nom} : {e}"); sys.exit(1)
+                      time.sleep(15 * essais); continue
+                  lignes += page
+                  depuis += len(page)
+                  if len(page) < nombre:
+                      return lignes
+
+          R = {}
+          for nom, nombre in [("predications", 20), ("programme", 50), ("cultes", 200), ("culte_lectures", 300), ("fonds", 2)]:
+              R[nom] = table(nom, nombre)
+              print(f"{nom} : {len(R[nom])} ligne(s)")
+          maintenant = datetime.datetime.now(datetime.timezone.utc)
+          data = {"application": "ACC SermonCast", "type": "sauvegarde", "version": 3, "auto": True,
+                  "date": maintenant.isoformat(), **R}
+          nom = "sauvegarde_ACC_SermonCast_" + maintenant.strftime("%Y-%m-%d")
+          with open(nom + ".json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False)
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"NOM={nom}\n")
+          PY
+
+      - name: Protéger par mot de passe
+        env:
+          MDP: ${{ secrets.SAUVEGARDE_MOT_DE_PASSE }}
+        run: |
+          if [ -z "$MDP" ]; then echo "::error::Le secret SAUVEGARDE_MOT_DE_PASSE est absent."; rm -f "$NOM.json"; exit 1; fi
+          command -v 7z >/dev/null || sudo apt-get install -y p7zip-full >/dev/null
+          7z a -t7z -mhe=on -mx=7 -p"$MDP" "$NOM.7z" "$NOM.json" >/dev/null
+          rm -f "$NOM.json"
+          ls -lh "$NOM.7z"
+
+      - name: Déposer la sauvegarde (gardée 90 jours)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NOM }}
+          path: ${{ env.NOM }}.7z
+          retention-days: 90
+          compression-level: 0
+
+      - name: Noter la date de la dernière sauvegarde
+        run: |
+          date -u +"Dernière sauvegarde automatique : %d/%m/%Y" > derniere_sauvegarde.txt
+          git config user.name "robot-sauvegarde"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derniere_sauvegarde.txt
+          git commit -m "Sauvegarde mensuelle $(date -u +%Y-%m)" || exit 0
+          git push || echo "::warning::Date non enregistrée (la sauvegarde, elle, est faite)."

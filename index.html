@@ -296,6 +296,7 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
 body.salle-on{overflow:hidden}
 #rcsalle.on{background:#16a34a;color:#fff;border-color:transparent}
 #netst{position:fixed;left:12px;bottom:12px;z-index:70;background:#b45309;color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3)}#netst[hidden]{display:none}
+/* v12 : retirés de la télécommande à la demande (phrase entendue, brochure suivante) */#rcfrow,#rcpn{display:none!important}
 </style>
 </head>
 <body class="locked">
@@ -310,7 +311,7 @@ body.salle-on{overflow:hidden}
 <div class="rcb"><button id="rcp" type="button">◀</button><button id="rcn" class="p" type="button">▶</button></div>
 <div class="rcrow"><button id="rcb" type="button">⬛ Écran noir</button><input id="rcg" type="text" inputmode="numeric" placeholder="§ n°" autocomplete="off"><button id="rcgo" type="button">Aller</button></div>
 <div class="rcrow"><input id="rcs" type="text" placeholder="§ à lire : ex. 10-15" autocomplete="off"><button id="rcsok" type="button">🎯 Sélection</button><button id="rcsx" type="button">Tout</button></div>
-<div class="rcrow"><input id="rcf" type="text" placeholder="🔎 Une phrase entendue…" autocomplete="off" enterkeyhint="search"><button id="rcfok" type="button" style="flex:0 0 auto">Trouver</button></div>
+<div class="rcrow" id="rcfrow"><input id="rcf" type="text" placeholder="🔎 Une phrase entendue…" autocomplete="off" enterkeyhint="search"><button id="rcfok" type="button" style="flex:0 0 auto">Trouver</button></div>
 <button id="rcpn" class="w" type="button">⏭ Brochure suivante de l’Écriture du jour</button>
 <p id="rcinfo" class="rcinfo" aria-live="polite"></p>
 <button id="rcsalle" class="w" type="button">📺 Afficher sur l’écran de la salle</button>

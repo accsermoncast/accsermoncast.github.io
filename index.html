@@ -308,6 +308,7 @@ body.r-membre .nav .rc-top{display:none!important}
 .projm{position:fixed;z-index:90;min-width:250px;background:var(--pn,#171a3a);border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:4px}
 .projm[hidden]{display:none}.projm button{flex-direction:column;align-items:flex-start;gap:2px;text-align:left;justify-content:flex-start;white-space:normal;padding:10px 12px}.projm small{display:block;color:var(--mu);font-size:11.5px;font-weight:400}
 #sallebtn{display:none!important}
+.appver{display:inline-block;margin-top:4px;font-size:11px;color:var(--mu);opacity:.8}
 </style>
 </head>
 <body class="locked">
@@ -378,7 +379,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <button id="gwo" type="button">Se déconnecter</button>
 </div>
 <p id="ge" role="alert"></p>
-<p class="glegal"><a href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales et données personnelles</a></p>
+<p class="glegal"><a href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales et données personnelles</a><br><span class="appver" id="gver"></span></p>
 </div></div>
 <header class="top">
 <button id="menu" type="button" title="Menu (M)" aria-label="Ouvrir le menu">☰<i class="livedot" aria-hidden="true"></i></button>
@@ -569,6 +570,8 @@ body.r-membre .nav .rc-top{display:none!important}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.innerHTML=""}}</script>
 <script>
+/* ===== VERSION DE L’APPLI : à changer ici seulement, à chaque nouvelle version ===== */
+const APP_VERSION="Version 14 · 05/12/2026";
 /* ===== CONFIGURATION (à remplir après la création du projet Supabase) ===== */
 const CONFIG={
   SUPABASE_URL:"https://ncpndcqndabyykoyuzuj.supabase.co",
@@ -1501,7 +1504,8 @@ function renderWelcome(){const w=$("welcome");if(!w)return;w.innerHTML="";const 
   c.append(b);const v=E("blockquote");v.id="wv";const vt=E("span","wvt"),ci=E("cite"),dots=E("div","wvd");v.append(vt,ci,dots);
   VERSETS.forEach((_,i)=>{const x=E("button");x.type="button";x.title="Verset "+(i+1);x.setAttribute("aria-label","Verset "+(i+1));x.onclick=()=>{VI=i;showVerse(true)};dots.append(x)});
   v.onmouseenter=()=>VPAUSE=true;v.onmouseleave=()=>VPAUSE=false;c.append(v,E("p","bless","Que le Seigneur vous bénisse !"));w.append(c);showVerse(false)}
-{const _rw=renderWelcome;renderWelcome=function(){_rw();const c=document.querySelector("#welcome .wel");if(!c)return;const p=E("p","wlegal"),a=E("a","","Mentions légales et données personnelles");a.href="mentions-legales.html";a.target="_blank";a.rel="noopener";p.append(a);c.append(p)}}
+{const _rw=renderWelcome;renderWelcome=function(){_rw();const c=document.querySelector("#welcome .wel");if(!c)return;const p=E("p","wlegal"),a=E("a","","Mentions légales et données personnelles");a.href="mentions-legales.html";a.target="_blank";a.rel="noopener";p.append(a,E("br"),E("span","appver",APP_VERSION));c.append(p)}}
+try{$("gver").textContent=APP_VERSION}catch(e){}
 /* versets qui défilent sur l’accueil (Louis Segond 1910) */
 /* versets d’accueil de l’écran d’attente (Louis Segond 1910, domaine public) */
 const VERSETS_ATT=[

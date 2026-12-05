@@ -184,6 +184,9 @@ body.empty .opbar{display:none!important}
 .rctabs{display:flex;gap:6px;margin:4px 0 10px}.rctabs button{flex:1;font-size:13px;padding:9px 4px}.rctabs button.on{background:var(--g);color:#fff;border-color:transparent}
 .rcl{display:flex;flex-direction:column;gap:8px}.rcl button,.rcl .rci{text-align:left;justify-content:flex-start;white-space:normal;padding:12px 14px;font-size:15px}
 .rcl .rci small{display:block;color:var(--mu);font-size:12px;margin-top:2px}#rcp2[hidden],#rcp2 [data-rp][hidden]{display:none}#rcq{margin-bottom:8px;font-size:16px}
+.rcclk{display:flex;justify-content:space-between;color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums;margin-top:-4px}.rcclk b{color:var(--tx);font-size:16px}
+.rcinfo{margin:-4px 0 0;min-height:18px;text-align:center;color:var(--c);font-size:14px;font-weight:600}
+#rcf{text-align:left;font-size:16px}
 .rcrow{display:flex;gap:8px}.rcrow>*{flex:1;min-width:0}.rcrow input{text-align:center;font-size:18px}
 /* ----- rôle Membre (consultation) ----- */
 body.r-membre .eq-only,body.r-membre .ribbon,body.r-membre #proj,body.r-membre #rbt,body.r-membre .app .thumbs{display:none!important}
@@ -288,17 +291,22 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
  #drawer{width:100vw}
 }
 .mrl{align-self:center;opacity:.75;flex:0 0 auto}
+.glegal,.wlegal{margin:14px 0 0;text-align:center;font-size:12px}.glegal a,.wlegal a{color:var(--mu)}
 </style>
 </head>
 <body class="locked">
 <div id="gobuf" hidden></div>
 <div id="remote" hidden><div class="rcw">
 <div class="rch"><b>📱 Télécommande</b><span id="rcst">Recherche de l’ordinateur…</span><button id="rcx" type="button">✕ Fermer</button></div>
-<div class="rccur"><small id="rclab">—</small><div id="rctxt">Ouvrez une prédication sur l’ordinateur relié au projecteur (avec le même compte).</div></div>
+<div class="rcclk" id="rcclk"></div>
+<div class="rccur" id="rccur" title="Glissez vers la gauche pour avancer, vers la droite pour reculer"><small id="rclab">—</small><div id="rctxt">Ouvrez une prédication sur l’ordinateur relié au projecteur (avec le même compte).</div></div>
 <div class="rcnext"><small>Suivante</small><span id="rcnx">—</span></div>
 <div class="rcb"><button id="rcp" type="button">◀</button><button id="rcn" class="p" type="button">▶</button></div>
 <div class="rcrow"><button id="rcb" type="button">⬛ Écran noir</button><input id="rcg" type="text" inputmode="numeric" placeholder="§ n°" autocomplete="off"><button id="rcgo" type="button">Aller</button></div>
 <div class="rcrow"><input id="rcs" type="text" placeholder="§ à lire : ex. 10-15" autocomplete="off"><button id="rcsok" type="button">🎯 Sélection</button><button id="rcsx" type="button">Tout</button></div>
+<div class="rcrow"><input id="rcf" type="text" placeholder="🔎 Une phrase entendue…" autocomplete="off" enterkeyhint="search"><button id="rcfok" type="button" style="flex:0 0 auto">Trouver</button></div>
+<button id="rcpn" class="w" type="button">⏭ Brochure suivante de l’Écriture du jour</button>
+<p id="rcinfo" class="rcinfo" aria-live="polite"></p>
 <button id="rcpick" class="p w" type="button">📂 Choisir ce qu’on projette</button>
 <div id="rcp2" hidden>
 <div class="rctabs"><button type="button" data-r="ed" class="on">📜 Écriture du jour</button><button type="button" data-r="pr">📖 Prédications</button><button type="button" data-r="au">➕ Autres</button></div>
@@ -349,6 +357,7 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
 <button id="gwo" type="button">Se déconnecter</button>
 </div>
 <p id="ge" role="alert"></p>
+<p class="glegal"><a href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales et données personnelles</a></p>
 </div></div>
 <header class="top">
 <button id="menu" type="button" title="Menu (M)" aria-label="Ouvrir le menu">☰<i class="livedot" aria-hidden="true"></i></button>
@@ -505,7 +514,7 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
 <p class="pfor" id="pfor"></p>
 <div class="prg-only"><h3>Pour le culte du</h3>
 <div class="row"><input id="pdate" type="date"><select id="pper" style="flex:0 0 110px"><option value="matin">Matin</option><option value="soir">Soir</option></select></div>
-<input id="ppred" type="text" placeholder="🎤 Prédicateur (annoncé dans le rappel)" maxlength="60" autocomplete="off" style="margin-top:8px">
+<div class="row" style="margin-top:8px"><input id="ppred" type="text" placeholder="🎤 Prédicateur (rempli tout seul depuis le titre YouTube)" maxlength="60" autocomplete="off"><input id="plieu" type="text" placeholder="📍 Lieu" maxlength="80" autocomplete="off" style="flex:0 0 34%"></div>
 <h3>Ajouter une brochure</h3>
 <input id="psq" type="text" placeholder="🔍 Tapez un titre ou un code…" autocomplete="off" aria-controls="psr">
 <div id="psr"></div>
@@ -829,16 +838,43 @@ function rcCmd(a){const done=()=>{setTimeout(()=>rcState(true),50);return true};
   if(a.a==="prog"){const it=PROG.find(x=>x.id===a.id);if(!it)return true;if(dirty)saveEdits();LAST={kind:"item",id:it.id};run(()=>itemSlides(it),it.title);saveState();return done()}
   if(a.a==="progall"){if(!PROG.length)return true;if(dirty)saveEdits();LAST={kind:"prog"};run(()=>PROG.flatMap(itemSlides),"Programme du jour");saveState();return done()}
   if(a.a==="vs"){$("vall").click();return done()}if(a.a==="sal"){$("sall").click();return done()}if(a.a==="att"){$("wgo").click();return done()}
-  if(a.a==="home"){closeWork();return done()}return false}
+  if(a.a==="home"){closeWork();return done()}
+  if(a.a==="prognext"){if(!PROG.length){rcInfo("L’Écriture du jour est vide.");return done()}const it=PROG[progIdx()+1];if(!it){rcInfo("C’était la dernière brochure de l’Écriture du jour.");return done()}
+    if(dirty)saveEdits();LAST={kind:"item",id:it.id};run(()=>itemSlides(it),it.title);saveState();rcInfo("▶ "+it.title);return done()}
+  if(a.a==="find"){findTxt(a.txt||"");return done()}
+  return false}
+/* ---- fonctions intelligentes de la télécommande (v7) ---- */
+let RCINFO="",RCINFOT=null;
+function rcInfo(t){RCINFO=t;clearTimeout(RCINFOT);RCINFOT=setTimeout(()=>{RCINFO="";rcState(true)},12000)}
+function progIdx(){if(!PROG.length)return -1;if(LAST&&LAST.kind==="item")return PROG.findIndex(x=>x.id===LAST.id);const id=(CURSRC&&CURSRC.id)||(LAST&&LAST.kind==="lib"&&LAST.id);return id?PROG.findIndex(x=>x.libId===id):-1}
+const nzTxt=t=>norm(String(t||"")).replace(/\u00ad/g,"").replace(/[^a-z0-9]+/g," ").trim();
+/* retrouve la diapositive qui contient une phrase entendue (à partir de la diapo suivante, puis depuis le début) */
+function findTxt(q){const n=nzTxt(q);if(n.length<3){rcInfo("Tapez au moins quelques lettres.");return false}if(!slides.length){rcInfo("Aucune brochure ouverte.");return false}
+  const N=slides.length;for(let k=1;k<=N;k++){const i=(cur+k)%N;if(nzTxt(slides[i].t).includes(n)){go(i);const s=slides[i];rcInfo("🔎 Trouvé : "+(s.lab?String(s.lab):"diapo "+(i+1))+(k===N?" (diapo actuelle)":""));return true}}
+  rcInfo("🔎 « "+q.slice(0,40)+" » introuvable dans cette brochure.");return false}
 function rcStop(){try{RCH&&RCH.unsubscribe()}catch(e){}RCH=null}
 function rcState(force){if(!RCH||RCOPEN)return;clearTimeout(RCT);RCT=setTimeout(()=>{const s=slides[cur];
   try{RCH.send({type:"broadcast",event:"etat",payload:{n:slides.length,i:cur,lab:s?(s.cover?"Diapo de titre":s.att?"Écran d’attente":s.sal?"Salutations":s.vs?"Écritures lues":s.lab?s.lab+(s.parts>1?" · "+s.part+"/"+s.parts:""):"Diapo "+(cur+1)):"",
-    t:s?String(s.t||"").slice(0,600):"",nx:excerpt(slides[cur+1],120),title:(s&&slideSrc(s)&&slideSrc(s).title)||curTitle||"",blank,proj:projecting()}})}catch(e){}},force?0:120)}
+    t:s?String(s.t||"").slice(0,600):"",nx:excerpt(slides[cur+1],120),title:(s&&slideSrc(s)&&slideSrc(s).title)||curTitle||"",blank,proj:projecting(),
+    pj:typeof PJSTART==="number"?PJSTART:0,info:RCINFO,pg:PROG.length?{i:progIdx(),n:PROG.length}:null}})}catch(e){}},force?0:120)}
 setInterval(()=>{if(slides.length&&!RCOPEN)rcState(true)},6000);
 function rcShow(p){RCLAST=Date.now();$("rcst").textContent="✓ Ordinateur connecté"+(p.proj?" · projection ouverte":" · projection fermée")+(p.blank?" · ÉCRAN NOIR":"");$("rcst").className="ok";
-  $("rclab").textContent=(p.title?p.title+" — ":"")+(p.lab||"")+(p.n?"  ("+(p.i+1)+"/"+p.n+")":"");$("rctxt").textContent=p.n?(p.t||""):"Aucune diapositive ouverte sur l’ordinateur.";$("rcnx").textContent=p.nx||"—";$("rcb").textContent=p.blank?"☀️ Rallumer":"⬛ Écran noir"}
+  $("rclab").textContent=(p.title?p.title+" — ":"")+(p.lab||"")+(p.n?"  ("+(p.i+1)+"/"+p.n+")":"");$("rctxt").textContent=p.n?(p.t||""):"Aucune diapositive ouverte sur l’ordinateur.";$("rcnx").textContent=p.nx||"—";$("rcb").textContent=p.blank?"☀️ Rallumer":"⬛ Écran noir";
+  RCPJ=p.proj&&p.pj?p.pj:0;$("rcinfo").textContent=p.info||"";
+  const pg=p.pg;$("rcpn").hidden=!pg;if(pg)$("rcpn").textContent=pg.i+1<pg.n?"⏭ Brochure suivante de l’Écriture du jour ("+(pg.i+2)+"/"+pg.n+")":"✓ Dernière brochure de l’Écriture du jour";rcClock()}
+let RCPJ=0,RCWL=null;
+function rcClock(){const c=$("rcclk");if(!c)return;const d=new Date();c.innerHTML="";const h=document.createElement("b");h.textContent=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  const e=document.createElement("span");e.textContent=RCPJ?"⏱ "+hms(Date.now()-RCPJ)+" de projection":"";c.append(h,e)}
+setInterval(()=>{if(RCOPEN)rcClock()},1000);
+/* l’écran du téléphone reste allumé tant que la télécommande est ouverte */
+async function rcWake(on){try{if(on&&"wakeLock" in navigator&&!RCWL){RCWL=await navigator.wakeLock.request("screen");RCWL.addEventListener("release",()=>{RCWL=null})}else if(!on&&RCWL){await RCWL.release();RCWL=null}}catch(e){RCWL=null}}
+document.addEventListener("visibilitychange",()=>{if(RCOPEN&&!document.hidden)rcWake(true)});
+const rcBuzz=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
+/* glisser sur le texte : à gauche = suivante, à droite = précédente */
+{let x0=null,y0=0;const z=$("rccur");z.addEventListener("touchstart",e=>{const t=e.changedTouches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+  z.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){rcBuzz();rcSend(dx<0?"next":"prev")}},{passive:true})}
 function rcSend(a,n,x){if(!RCH){msg("Télécommande indisponible (connexion).");return}try{RCH.send({type:"broadcast",event:"cmd",payload:Object.assign({a,n},x||{})})}catch(e){}}
-function rcOpen(){rcStart();RCOPEN=true;menu(false);$("remote").hidden=false;$("rcst").textContent="Recherche de l’ordinateur…";$("rcst").className="";try{RCH&&RCH.send({type:"broadcast",event:"hello",payload:{}})}catch(e){}
+function rcOpen(){rcStart();RCOPEN=true;rcWake(true);rcClock();menu(false);$("remote").hidden=false;$("rcst").textContent="Recherche de l’ordinateur…";$("rcst").className="";try{RCH&&RCH.send({type:"broadcast",event:"hello",payload:{}})}catch(e){}
   setTimeout(()=>{if(RCOPEN&&Date.now()-RCLAST>4000){$("rcst").textContent="Aucun ordinateur trouvé : ouvrez ACC SermonCast avec le même compte sur l’ordinateur du projecteur.";$("rcst").className=""}},4500)}
 function rcProgList(){const L=$("rcprog");L.innerHTML="";if(!PROG.length){L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"L’Écriture du jour est vide."}));return}
   if(PCULTE)L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"📅 Culte du "+culteLabel(PCULTE)}));
@@ -856,8 +892,10 @@ document.querySelectorAll(".rctabs button").forEach(b=>b.onclick=()=>{document.q
 $("rcpall").onclick=()=>{rcSend("progall");rcPickClose()};let RCQT=null;$("rcq").addEventListener("input",()=>{clearTimeout(RCQT);RCQT=setTimeout(rcSearch,150)});$("rcq").addEventListener("keydown",e=>e.stopPropagation());
 document.querySelectorAll("#rcp2 [data-cmd]").forEach(b=>b.onclick=()=>{rcSend(b.dataset.cmd);rcPickClose()});
 $("rcsok").onclick=()=>{const v=$("rcs").value.replace(/§/g,"").trim();if(v)rcSend("sel",0,{txt:v})};$("rcsx").onclick=()=>{$("rcs").value="";rcSend("sel",0,{txt:""})};$("rcs").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")$("rcsok").click()});
-$("rcopen").onclick=rcOpen;$("rcx").onclick=()=>{RCOPEN=false;$("remote").hidden=true};
-$("rcn").onclick=()=>rcSend("next");$("rcp").onclick=()=>rcSend("prev");$("rcb").onclick=()=>rcSend("blank");
+$("rcopen").onclick=rcOpen;$("rcx").onclick=()=>{RCOPEN=false;rcWake(false);$("remote").hidden=true};
+$("rcn").onclick=()=>{rcBuzz();rcSend("next")};$("rcp").onclick=()=>{rcBuzz();rcSend("prev")};
+$("rcpn").onclick=()=>{rcBuzz();rcSend("prognext")};
+$("rcfok").onclick=()=>{const v=$("rcf").value.trim();if(v){rcSend("find",0,{txt:v});$("rcinfo").textContent="🔎 Recherche…"}};$("rcf").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();$("rcfok").click()}});$("rcb").onclick=()=>rcSend("blank");
 $("rcgo").onclick=()=>{const n=parseInt($("rcg").value,10);if(n){rcSend("go",n);$("rcg").value=""}};$("rcg").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")$("rcgo").click()};
 /* ===== Vue opérateur : diapo suivante, heure, temps de projection ===== */
 let PJSTART=0;
@@ -1127,8 +1165,8 @@ function saveProg(){const at=new Date().toISOString();PROGAT=at;dbOp(st=>st.put(
   if(PCULTE)cloud(()=>SB.from("cultes").upsert({id:PCULTE,jour:PCULTE.slice(0,10),periode:PCULTE.slice(11),programme:PROG.map(i=>({kind:i.kind,title:i.title,par:i.par||"",code:(LIB.find(o=>o.id===i.libId)||{}).code||""}))},{onConflict:"id"}),"le calendrier")}
 function culteLabel(id){if(!id)return"";const d=new Date(id.slice(0,10)+"T12:00:00");return isNaN(d)?id:d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" ("+id.slice(11)+")"}
 let PPRED_FOR="";
-async function loadPred(){const i=$("ppred");if(!i||!SB)return;if(!PCULTE){PPRED_FOR="";if(document.activeElement!==i)i.value="";return}if(PPRED_FOR===PCULTE)return;PPRED_FOR=PCULTE;const c=PCULTE;
-  try{const r=await SB.from("cultes").select("predicateur").eq("id",c).maybeSingle();if(!r.error&&PCULTE===c&&document.activeElement!==i)i.value=(r.data&&r.data.predicateur)||""}catch(e){}}
+async function loadPred(){const i=$("ppred"),l=$("plieu");if(!i||!SB)return;if(!PCULTE){PPRED_FOR="";if(document.activeElement!==i)i.value="";if(document.activeElement!==l)l.value=lastLieu();return}if(PPRED_FOR===PCULTE)return;PPRED_FOR=PCULTE;const c=PCULTE;
+  try{const r=await SB.from("cultes").select("predicateur,lieu").eq("id",c).maybeSingle();if(!r.error&&PCULTE===c){if(document.activeElement!==i)i.value=(r.data&&r.data.predicateur)||"";if(document.activeElement!==l)l.value=(r.data&&r.data.lieu)||lastLieu()}}catch(e){}}
 function progHead(){loadPred();$("pfor").textContent=PCULTE?"📅 Prévue pour le culte du "+culteLabel(PCULTE):"";if(PCULTE&&document.activeElement!==$("pdate")){$("pdate").value=PCULTE.slice(0,10);$("pper").value=PCULTE.slice(11)||"matin"}}
 function setCulte(){const d=$("pdate").value;PCULTE=d?d+"-"+$("pper").value:"";saveProg()}
 async function pollProg(force){if(!SB||!ME||document.body.classList.contains("locked")||(document.hidden&&!force))return;
@@ -1204,7 +1242,9 @@ $("selprog").onclick=()=>{if(rb){msg("Ouvrez d’abord une brochure seule (pas l
   if(!o){msg("Ouvrez d’abord une brochure.");return}const typed=$("sel").value.trim();addProg(o,SEL&&SEL.id===o.id?SEL.txt:typed)};
 $("ppar").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();$("pla").click()}};
 $("pdate").onchange=setCulte;$("pper").onchange=setCulte;
-$("ppred").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")e.target.blur()};
+$("ppred").onkeydown=$("plieu").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")e.target.blur()};
+$("plieu").onchange=async()=>{const v=$("plieu").value.trim().slice(0,80)||LIEU_DEFAUT;$("plieu").value=v;try{localStorage.setItem("acc-lieu",v)}catch(e){}if(!SB)return;if(!PCULTE){msg("📍 Lieu par défaut : "+v+".");return}
+  if(await cloud(()=>SB.from("cultes").upsert({id:PCULTE,jour:PCULTE.slice(0,10),periode:PCULTE.slice(11),lieu:v},{onConflict:"id"}),"le lieu"))msg("📍 "+v+" : lieu du culte du "+culteLabel(PCULTE)+".")};
 $("ppred").onchange=async()=>{const v=$("ppred").value.trim().slice(0,60);if(!SB)return;if(!PCULTE){msg("Choisissez d’abord la date du culte, puis le prédicateur.");return}
   if(await cloud(()=>SB.from("cultes").upsert({id:PCULTE,jour:PCULTE.slice(0,10),periode:PCULTE.slice(11),predicateur:v},{onConflict:"id"}),"le prédicateur"))msg(v?"🎤 "+v+" : prédicateur du culte du "+culteLabel(PCULTE)+".":"Prédicateur effacé.")};
 $("pall").onclick=()=>{if(!PROG.length){msg("Le programme est vide.");return}if(!okLose())return;LAST={kind:"prog"};run(()=>PROG.flatMap(itemSlides),"Programme du jour");saveState()};
@@ -1364,6 +1404,7 @@ function renderWelcome(){const w=$("welcome");if(!w)return;w.innerHTML="";const 
   c.append(b);const v=E("blockquote");v.id="wv";const vt=E("span","wvt"),ci=E("cite"),dots=E("div","wvd");v.append(vt,ci,dots);
   VERSETS.forEach((_,i)=>{const x=E("button");x.type="button";x.title="Verset "+(i+1);x.setAttribute("aria-label","Verset "+(i+1));x.onclick=()=>{VI=i;showVerse(true)};dots.append(x)});
   v.onmouseenter=()=>VPAUSE=true;v.onmouseleave=()=>VPAUSE=false;c.append(v,E("p","bless","Que le Seigneur vous bénisse !"));w.append(c);showVerse(false)}
+{const _rw=renderWelcome;renderWelcome=function(){_rw();const c=document.querySelector("#welcome .wel");if(!c)return;const p=E("p","wlegal"),a=E("a","","Mentions légales et données personnelles");a.href="mentions-legales.html";a.target="_blank";a.rel="noopener";p.append(a);c.append(p)}}
 /* versets qui défilent sur l’accueil (Louis Segond 1910) */
 const VERSETS=[
  ["Tout ce que vous faites, faites-le de bon cœur, comme pour le Seigneur et non pour des hommes, sachant que vous recevrez du Seigneur l’héritage pour récompense. Servez Christ, le Seigneur.","Colossiens 3.23-24"],
@@ -1417,7 +1458,8 @@ function ymd(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()
 function periode(d){return d.getHours()<14?"matin":"soir"}
 function cidOf(d){return ymd(d)+"-"+periode(d)}
 function projecting(){return !!(pw&&!pw.closed)}
-function lastLieu(){try{return localStorage.getItem("acc-lieu")||""}catch(e){return""}}
+const LIEU_DEFAUT="Chartres";
+function lastLieu(){try{return localStorage.getItem("acc-lieu")||LIEU_DEFAUT}catch(e){return LIEU_DEFAUT}}
 function recUI(){const r=$("recst");if(r)r.hidden=!(SB&&projecting())}
 function queueRec(lib,titre,code,par,ordre){if(!SB||!ME)return;const now=new Date(),id=liveCid||cidOf(now),k=id+"|"+lib+"|"+par;if(REC.sent.has(k)||REC.q.has(k))return;
   REC.q.set(k,{culte_id:id,lib_id:lib,titre:titre||"",code:code||"",paragraphe:par,ordre:ordre||0,vu_at:now.toISOString()});clearTimeout(REC.t);REC.t=setTimeout(flushRec,1500)}
@@ -1471,7 +1513,7 @@ async function upd(c,patch){Object.assign(c,patch);await cloud(()=>SB.from("cult
 function atTime(c,v){if(!v)return null;const d=new Date(c.jour+"T"+v+":00");return isNaN(d)?null:d.toISOString()}
 function culteCard(c){const card=el("div","cc");const h=el("div","cch");h.append(el("b","","Culte du "+c.periode));
   if(c.live_url&&/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(c.live_url)){const a=el("a","btn","▶ Revoir");a.href=c.live_url;a.target="_blank";a.rel="noopener";h.append(a)}card.append(h);
-  card.append(field("Lieu",c.lieu,lastLieu()||"Lieu du culte",v=>{upd(c,{lieu:v});try{localStorage.setItem("acc-lieu",v)}catch(e){}}));
+  card.append(field("Lieu",c.lieu||LIEU_DEFAUT,"Lieu du culte",v=>{upd(c,{lieu:v});try{localStorage.setItem("acc-lieu",v)}catch(e){}}));
   card.append(field("Prédicateur",c.predicateur,"Nom du prédicateur",v=>upd(c,{predicateur:v})));
   const r=el("div","row");r.append(field("Début",c.debut?hm(c.debut):"","",v=>upd(c,{debut:atTime(c,v)}),"time"),field("Fin",c.fin?hm(c.fin):"","",v=>upd(c,{fin:atTime(c,v)}),"time"));card.append(r);
   card.append(el("p","hint",c.live_url?"Horaires du direct YouTube (modifiables).":"Pas de direct détecté : horaires à compléter si besoin."));

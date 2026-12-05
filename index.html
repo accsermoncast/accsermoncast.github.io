@@ -187,7 +187,20 @@ body.empty .opbar{display:none!important}
 .rcrow{display:flex;gap:8px}.rcrow>*{flex:1;min-width:0}.rcrow input{text-align:center;font-size:18px}
 /* ----- rôle Membre (consultation) ----- */
 body.r-membre .eq-only,body.r-membre .ribbon,body.r-membre #proj,body.r-membre #rbt,body.r-membre .app .thumbs{display:none!important}
-body.r-membre .nav [data-tab]:not([data-tab=tk]){display:none!important}
+body.r-membre .nav [data-tab]:not([data-tab=tk]):not([data-tab=tst]){display:none!important}
+/* ----- statistiques ----- */
+.stk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.stk div{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;padding:10px}
+.stk b{display:block;font-size:22px;line-height:1.1}.stk small{color:var(--mu);font-size:12px}
+.stl{display:flex;flex-direction:column;gap:6px}
+.str{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;font-size:13px}
+.str span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.str em{font-style:normal;color:var(--mu);font-size:12px}
+.str i{grid-column:1/-1;display:block;height:6px;border-radius:4px;background:var(--bd);overflow:hidden}
+.str i u{display:block;height:100%;background:var(--g);border-radius:4px}
+.stm{display:flex;align-items:flex-end;gap:4px;height:110px;padding-top:14px}
+.stm div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.stm u{display:block;width:100%;max-width:26px;background:var(--g);border-radius:4px 4px 0 0;min-height:2px}
+.stm small{font-size:10px;color:var(--mu);margin-top:3px}.stm em{font-style:normal;font-size:10px;color:var(--tx)}
 /* ----- mode clair ----- */
 html[data-theme=light] body{background:radial-gradient(1200px 600px at 10% -10%,rgba(139,92,246,.13),transparent 60%),radial-gradient(900px 500px at 110% 10%,rgba(59,130,246,.11),transparent 60%),var(--bg)}
 html[data-theme=light] .top{background:rgba(255,255,255,.88)}
@@ -402,11 +415,13 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
 <aside id="drawer" aria-label="Menu" aria-hidden="true">
 <div class="dh"><b>Menu</b><button id="home" type="button" title="Revenir à l’accueil (ferme la brochure ouverte)">🏠 Accueil</button><button id="mclose" type="button" aria-label="Fermer le menu">✕</button></div>
 <div class="who" id="who"></div>
+<div id="pushrow" style="padding:8px 16px 0" hidden><button id="pushbtn" class="w" type="button">🔔 Me prévenir quand le direct commence</button></div>
 <div style="padding:8px 16px 0" class="eq-only"><button id="rcopen" class="w" type="button" title="Piloter les diapositives depuis ce téléphone">📱 Télécommande</button></div>
 <div class="nav" role="tablist">
 <button data-tab="tp" class="on" type="button">📖 Prédications</button>
 <button data-tab="te" type="button">📜 Écriture du jour</button>
 <button data-tab="tk" type="button">📅 Calendrier</button>
+<button data-tab="tst" type="button">📊 Statistiques</button>
 <button data-tab="tw" type="button" class="eq-only">⏳ Écran d’attente</button>
 <button data-tab="tv" type="button">📖 Versets lus</button>
 <button data-tab="ts" type="button">🤝 Salutations</button>
@@ -470,6 +485,11 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
 <div class="qr"><img id="qrimg" alt="QR code vers ACC SermonCast"></div>
 <p class="hint">À afficher ou imprimer : en le scannant, les membres ouvrent directement <b id="qrurl"></b>. Ils créent ensuite leur compte, que vous validez ici.</p>
 <a class="btn w" id="qrdl" download="QR_ACC_SermonCast.png">⬇️ Télécharger le QR code</a>
+</div>
+<div class="dv" id="tst" hidden>
+<p class="hint">Bilan des cultes enregistrés : prédicateurs, brochures et versets lus, horaires du direct.</p>
+<div class="row" style="margin-top:8px"><select id="stper" aria-label="Période"><option value="3">3 derniers mois</option><option value="12" selected>12 derniers mois</option><option value="an">Cette année</option><option value="tout">Depuis le début</option></select><button id="stcsv" type="button" style="flex:0 0 auto" title="Télécharger la liste des cultes pour Excel">⬇️ Excel</button></div>
+<div id="stbox"></div>
 </div>
 <div class="dv" id="tk" hidden>
 <div class="calh"><button id="cprev" type="button" aria-label="Mois précédent">◀</button><b id="cmon"></b><button id="cnext" type="button" aria-label="Mois suivant">▶</button></div>
@@ -876,7 +896,7 @@ $("file").onchange=async e=>{
   let ww=null,task=null;
   try{
     const data=await f.arrayBuffer();try{ww=WKURL?new Worker(WKURL):null}catch(e){ww=null}
-    task=pdfjsLib.getDocument(ww?{data,worker:new pdfjsLib.PDFWorker({port:ww})}:{data});
+    task=pdfjsLib.getDocument(ww?{data,isEvalSupported:false,worker:new pdfjsLib.PDFWorker({port:ww})}:{data,isEvalSupported:false});
     const pdf=await task.promise;
     rb=null;pages=[];
     for(let i=1;i<=pdf.numPages;i++){
@@ -1143,8 +1163,8 @@ $("rbt").onclick=()=>ribbon(document.body.classList.contains("norib"),true);
 function chrome(){const t=document.querySelector(".top"),r=document.querySelector(".ribbon");if(!t||!r)return;const h=t.offsetHeight,R2=document.documentElement.style;R2.setProperty("--toph",h+"px");R2.setProperty("--chrome",(h+r.offsetHeight)+"px")}
 try{new ResizeObserver(chrome).observe(document.querySelector(".ribbon"))}catch(e){}addEventListener("resize",chrome);
 (()=>{let v=null;try{v=localStorage.getItem("acc-ruban")}catch(e){}ribbon(v==="1",false)})();chrome();
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));["tp","te","tk","tw","tv","ts","th","tm"].forEach(id=>$(id).hidden=id!==b.dataset.tab);
-  const t=b.dataset.tab;if(t==="tk")loadMonth();if(t==="tw")waitUI();if(t==="tv")renderVS();if(t==="ts")renderSAL();if(t==="th")renderHist();if(t==="tm")loadMembres();if(t==="te")pollProg(true)});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));["tp","te","tk","tst","tw","tv","ts","th","tm"].forEach(id=>$(id).hidden=id!==b.dataset.tab);
+  const t=b.dataset.tab;if(t==="tk")loadMonth();if(t==="tst")loadStats();if(t==="tw")waitUI();if(t==="tv")renderVS();if(t==="ts")renderSAL();if(t==="th")renderHist();if(t==="tm")loadMembres();if(t==="te")pollProg(true)});
 function tab(id){const b=document.querySelector('.nav [data-tab="'+id+'"]');if(b)b.click()}
 $("home").onclick=()=>{menu(false);closeWork()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("menu"))menu(false)});
@@ -1352,7 +1372,7 @@ async function loadMembres(){if(!SB||!isAdmin())return;$("qrimg").src=QRDATA;$("
   if(r.error){W.append(el("p","hint","Impossible de charger les membres : "+r.error.message));return}
   const L=r.data||[],at=L.filter(p=>p.statut==="attente");$("mbn").textContent=at.length||"";
   const card=p=>{const d=el("div","mb"),h=el("div","mh");h.append(el("b","",([p.prenom,p.nom].join(" ").trim()||"(sans nom)")+(ME&&p.id===ME.id?" (vous)":"")),el("span","rp",ROLES[p.role]||p.role));d.append(h,el("small","",p.email+" · inscrit le "+new Date(p.created_at).toLocaleDateString("fr-FR")));
-    if(ME&&p.id===ME.id)return d;const row=el("div","row");
+    if(ME&&p.id===ME.id)return d;const row=el("div","row");const rs=document.createElement("select");Object.entries(ROLES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v;rs.append(o)});rs.value=p.role;rs.title="Rôle";rs.onchange=async()=>{if(rs.value==="admin"&&!confirm("Donner les droits d’administrateur à "+(p.prenom||p.email)+" ?")){rs.value=p.role;return}const q=await SB.rpc("admin_maj_membre",{p_id:p.id,p_role:rs.value,p_statut:p.statut});if(q.error){msg("⚠️ "+q.error.message);rs.value=p.role;return}msg("Rôle modifié.");loadMembres()};row.append(rs);
     const act=async(st,ok)=>{const q=await SB.rpc("admin_maj_membre",{p_id:p.id,p_role:p.role,p_statut:st});if(q.error){msg("⚠️ "+q.error.message);return}msg(ok);loadMembres()};
     const B=(t,c,f)=>{const x=el("button",c,t);x.type="button";x.onclick=f;return x};
     if(p.statut==="attente")row.append(B("✓ Valider","p",()=>act("actif","✓ "+(p.prenom||p.email)+" peut maintenant se connecter.")),B("✕ Refuser","",()=>act("refuse","Demande refusée.")));
@@ -1440,7 +1460,7 @@ function field(lbl,val,ph,save,type){const w=el("label","cf");w.append(el("span"
 async function upd(c,patch){Object.assign(c,patch);await cloud(()=>SB.from("cultes").update(patch).eq("id",c.id),"le culte")}
 function atTime(c,v){if(!v)return null;const d=new Date(c.jour+"T"+v+":00");return isNaN(d)?null:d.toISOString()}
 function culteCard(c){const card=el("div","cc");const h=el("div","cch");h.append(el("b","","Culte du "+c.periode));
-  if(c.live_url){const a=el("a","btn","▶ Revoir");a.href=c.live_url;a.target="_blank";a.rel="noopener";h.append(a)}card.append(h);
+  if(c.live_url&&/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(c.live_url)){const a=el("a","btn","▶ Revoir");a.href=c.live_url;a.target="_blank";a.rel="noopener";h.append(a)}card.append(h);
   card.append(field("Lieu",c.lieu,lastLieu()||"Lieu du culte",v=>{upd(c,{lieu:v});try{localStorage.setItem("acc-lieu",v)}catch(e){}}));
   card.append(field("Prédicateur",c.predicateur,"Nom du prédicateur",v=>upd(c,{predicateur:v})));
   const r=el("div","row");r.append(field("Début",c.debut?hm(c.debut):"","",v=>upd(c,{debut:atTime(c,v)}),"time"),field("Fin",c.fin?hm(c.fin):"","",v=>upd(c,{fin:atTime(c,v)}),"time"));card.append(r);
@@ -1528,6 +1548,97 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 })();
 try{document.fonts.ready.then(show)}catch(e){}
 show();
+
+
+/* ===== Statistiques des cultes (ajout du 05/12/2026) ===== */
+const ST={data:null,per:null};
+async function stAll(q){const out=[];for(let a=0;;a+=1000){const r=await q().range(a,a+999);if(r.error)throw r.error;out.push(...(r.data||[]));if(!r.data||r.data.length<1000)break}return out}
+function stDebut(per){const d=new Date();if(per==="tout")return null;if(per==="an")return new Date(d.getFullYear(),0,1);return new Date(d.getFullYear(),d.getMonth()-(+per)+1,1)}
+function stLivre(ref){const r=String(ref||"").trim().replace(/\s+/g," ");const m=/^(.+?)\s+\d+(?:\s*[.:,;].*)?$/.exec(r);const b=(m?m[1]:r).replace(/[.,;:]+$/,"");return b?b.charAt(0).toUpperCase()+b.slice(1):""}
+function stDuree(c){if(!c.debut||!c.fin)return null;const m=(new Date(c.fin)-new Date(c.debut))/60000;return m>5&&m<6*60?m:null}
+function stHm(min){const h=Math.floor(min/60),m=Math.round(min%60);return h?h+" h "+p2(m):m+" min"}
+async function loadStats(){const box=$("stbox");if(!SB){box.innerHTML="";box.append(el("p","hint","Les statistiques fonctionnent avec la base de données en ligne."));return}
+  const per=$("stper").value;box.innerHTML="";box.append(el("p","hint","Chargement…"));
+  try{const deb=stDebut(per),from=deb?ymd(deb):null;
+    const C=await stAll(()=>{let q=SB.from("cultes").select("id,jour,periode,lieu,predicateur,debut,fin,live_url").order("jour");if(from)q=q.gte("jour",from);return q});
+    const L=await stAll(()=>{let q=SB.from("culte_lectures").select("culte_id,lib_id,titre,code,paragraphe").order("culte_id");if(from)q=q.gte("culte_id",from);return q});
+    ST.data={C,L,per};renderStats()}
+  catch(e){box.innerHTML="";box.append(el("p","hint","Impossible de charger les statistiques ("+((e&&e.message)||e)+")."))}}
+function stTop(map,n){return [...map.entries()].sort((a,b)=>b[1].n-a[1].n||String(a[0]).localeCompare(String(b[0]),"fr")).slice(0,n||10)}
+function stList(title,rows,unit){const w=el("div");w.append(el("h3","",title));if(!rows.length){w.append(el("p","hint","Rien d’enregistré sur cette période."));return w}
+  const max=rows[0][1].n||1,l=el("div","stl");rows.forEach(([k,v])=>{const r=el("div","str");r.append(el("span","",v.label||k),el("em","",v.n+" "+unit+(v.n>1?"s":"")+(v.extra?" · "+v.extra:"")));const i=el("i"),u=el("u");u.style.width=Math.max(3,Math.round(v.n/max*100))+"%";i.append(u);r.append(i);l.append(r)});w.append(l);return w}
+function renderStats(){const box=$("stbox");box.innerHTML="";if(!ST.data)return;const {C,L}=ST.data;
+  if(!C.length){box.append(el("p","hint","Aucun culte enregistré sur cette période. Les cultes s’enregistrent automatiquement pendant la projection et le direct."));return}
+  const ids=new Set(C.map(c=>c.id)),LL=L.filter(x=>ids.has(x.culte_id));
+  const vs=LL.filter(x=>String(x.lib_id).startsWith("txt-")),br=LL.filter(x=>!String(x.lib_id).startsWith("txt-")&&x.paragraphe!=="titre");
+  const durs=C.map(stDuree).filter(x=>x!=null),moy=durs.length?durs.reduce((a,b)=>a+b,0)/durs.length:null;
+  const nMat=C.filter(c=>c.periode==="matin").length,nSoir=C.length-nMat,nDirect=C.filter(c=>c.live_url).length;
+  const k=el("div","stk");const tile=(v,t)=>{const d=el("div");d.append(el("b","",v),el("small","",t));k.append(d)};
+  tile(String(C.length),"cultes ("+nMat+" le matin, "+nSoir+" le soir)");
+  tile(String(nDirect),"diffusés en direct");
+  tile(moy?stHm(moy):"—","durée moyenne du direct");
+  tile(String(new Set(br.map(x=>x.lib_id)).size),"brochures lues");
+  tile(String(br.length),"paragraphes projetés");
+  tile(String(new Set(vs.map(x=>x.culte_id+"|"+x.titre)).size),"versets lus");
+  box.append(k);
+  // cultes par mois
+  const months=new Map();C.forEach(c=>{const m=c.jour.slice(0,7);months.set(m,(months.get(m)||0)+1)});
+  const first=C[0].jour.slice(0,7),last=ymd(new Date()).slice(0,7),seq=[];let [y,mo]=first.split("-").map(Number);
+  while(seq.length<36){const key=y+"-"+p2(mo);seq.push(key);if(key>=last)break;mo++;if(mo>12){mo=1;y++}}
+  const show=seq.slice(-12),mx=Math.max(1,...show.map(m=>months.get(m)||0));
+  const mw=el("div");mw.append(el("h3","","Cultes par mois"));const bars=el("div","stm");
+  show.forEach(m=>{const n=months.get(m)||0,d=el("div"),u=el("u");u.style.height=Math.round(n/mx*80)+"%";d.title=n+" culte(s)";d.append(el("em","",n?String(n):""),u,el("small","",new Date(m+"-15").toLocaleDateString("fr-FR",{month:"short"}).replace(".","")));bars.append(d)});
+  mw.append(bars);box.append(mw);
+  // prédicateurs
+  const P=new Map();C.forEach(c=>{const p=(c.predicateur||"").trim();if(!p)return;const key=p.toLowerCase();if(!P.has(key))P.set(key,{n:0,label:p});P.get(key).n++});
+  const sansP=C.filter(c=>!(c.predicateur||"").trim()).length;
+  const wp=stList("Prédicateurs",stTop(P,10),"culte");if(sansP)wp.append(el("p","hint",sansP+" culte(s) sans prédicateur indiqué : complétez-les dans le calendrier."));box.append(wp);
+  // brochures
+  const B=new Map();br.forEach(x=>{if(!B.has(x.lib_id))B.set(x.lib_id,{n:0,cultes:new Set(),label:(x.code?x.code+" · ":"")+(x.titre||"(sans titre)")});const o=B.get(x.lib_id);o.cultes.add(x.culte_id)});
+  B.forEach(o=>{o.n=o.cultes.size});
+  const parN=new Map();br.forEach(x=>parN.set(x.lib_id,(parN.get(x.lib_id)||0)+1));B.forEach((o,id)=>{o.extra=parN.get(id)+" §"});
+  box.append(stList("Brochures les plus lues",stTop(B,10),"culte"));
+  // livres de la Bible
+  const V=new Map(),seen=new Set();vs.forEach(x=>{const key=x.culte_id+"|"+x.titre;if(seen.has(key))return;seen.add(key);const b=stLivre(x.titre);if(!b)return;const kk=b.toLowerCase();if(!V.has(kk))V.set(kk,{n:0,label:b});V.get(kk).n++});
+  box.append(stList("Livres de la Bible les plus lus",stTop(V,10),"verset"));
+  // lieux
+  const Li=new Map();C.forEach(c=>{const l=(c.lieu||"").trim();if(!l)return;const kk=l.toLowerCase();if(!Li.has(kk))Li.set(kk,{n:0,label:l});Li.get(kk).n++});
+  if(Li.size>1)box.append(stList("Lieux",stTop(Li,6),"culte"))}
+function statsCsv(){if(!ST.data||!ST.data.C.length){msg("Aucun culte à exporter sur cette période.");return}const {C,L}=ST.data;
+  const q=v=>{const s=v==null?"":String(v);return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const rows=[["Date","Période","Lieu","Prédicateur","Début du direct","Fin du direct","Durée (min)","Brochures","Paragraphes","Versets","Lien du direct"]];
+  C.forEach(c=>{const l=L.filter(x=>x.culte_id===c.id),v=l.filter(x=>String(x.lib_id).startsWith("txt-")),b=l.filter(x=>!String(x.lib_id).startsWith("txt-")&&x.paragraphe!=="titre"),d=stDuree(c);
+    rows.push([c.jour.split("-").reverse().join("/"),c.periode,c.lieu,c.predicateur,c.debut?hm(c.debut):"",c.fin?hm(c.fin):"",d?Math.round(d):"",new Set(b.map(x=>x.lib_id)).size,b.length,new Set(v.map(x=>x.titre)).size,c.live_url||""])});
+  const blob=new Blob(["﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="ACC-statistiques-cultes-"+ymd(new Date())+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  msg("⬇️ Fichier Excel (CSV) téléchargé : "+C.length+" cultes.")}
+$("stper").onchange=loadStats;$("stcsv").onclick=statsCsv;
+
+/* ===== Notification « le direct commence » (ajout du 05/12/2026) ===== */
+function alertMsg(t){msg(t);try{menu(false)}catch(e){}}
+const VAPID_PUB="BMj2LTDOkb8vaHozjPEKP-C5LXe03JrDjoVYnQkLPQShdfsw7w7M1O-xVjwxG06nyIkPf6KsrHeahAxX4eqgYAo";
+const PUSH_OK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&location.protocol==="https:";
+const IOS_HORS_APPLI=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+function b64u(s){const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushSub(){try{const r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}catch(e){return null}}
+async function pushUI(){const b=$("pushbtn"),row=$("pushrow");if(!b||!row)return;if(!SB||!ME||(!PUSH_OK&&!IOS_HORS_APPLI)){row.hidden=true;return}row.hidden=false;
+  if(!PUSH_OK){b.textContent="🔔 Être prévenu du direct (iPhone)";return}
+  if(Notification.permission==="denied"){b.textContent="🔕 Notifications bloquées sur cet appareil";return}
+  const s=await pushSub();b.textContent=s?"🔕 Ne plus être prévenu du direct":"🔔 Me prévenir quand le direct commence";b.classList.toggle("p",!s)}
+$("pushbtn").onclick=async()=>{const b=$("pushbtn");
+  if(!PUSH_OK){alertMsg("Sur iPhone, ajoutez d’abord le site à l’écran d’accueil (bouton Partager, puis « Sur l’écran d’accueil »), ouvrez-le depuis l’icône, puis touchez à nouveau ce bouton.");return}
+  if(Notification.permission==="denied"){alertMsg("Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur (icône à gauche de l’adresse, ou Réglages > Notifications sur téléphone), puis réessayez.");return}
+  b.disabled=true;try{const s=await pushSub();
+    if(s){await SB.from("push_abonnements").delete().eq("endpoint",s.endpoint);await s.unsubscribe();alertMsg("🔕 Vous ne serez plus prévenu quand le direct commence (sur cet appareil).")}
+    else{const perm=await Notification.requestPermission();if(perm!=="granted"){alertMsg("Notifications non autorisées : rien n’a été activé.");return}
+      const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)}),j=sub.toJSON();
+      const r=await SB.from("push_abonnements").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id,appareil:navigator.userAgent.slice(0,180)},{onConflict:"endpoint"});
+      if(r.error){await sub.unsubscribe();throw r.error}
+      alertMsg("🔔 C’est noté : cet appareil recevra une notification dès que le direct commence.")}}
+  catch(e){console.warn("ACC notif",e);alertMsg("⚠️ Impossible de régler les notifications ("+((e&&e.message)||e)+").")}
+  finally{b.disabled=false;pushUI()}};
+{const _setMe=setMe;setMe=function(p){_setMe(p);pushUI()}}
+pushUI();
 
 </script>
 </body>

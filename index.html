@@ -186,7 +186,7 @@ body.empty .opbar{display:none!important}
 .rcl .rci small{display:block;color:var(--mu);font-size:12px;margin-top:2px}#rcp2[hidden],#rcp2 [data-rp][hidden]{display:none}#rcq{margin-bottom:8px;font-size:16px}
 .rcclk{display:flex;justify-content:space-between;color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums;margin-top:-4px}.rcclk b{color:var(--tx);font-size:16px}
 .rcinfo{margin:-4px 0 0;min-height:18px;text-align:center;color:var(--c);font-size:14px;font-weight:600}
-#rcf{text-align:left;font-size:16px}
+#rcf{text-align:left;font-size:16px}#rcpn[hidden]{display:none}
 .rcrow{display:flex;gap:8px}.rcrow>*{flex:1;min-width:0}.rcrow input{text-align:center;font-size:18px}
 /* ----- rôle Membre (consultation) ----- */
 body.r-membre .eq-only,body.r-membre .ribbon,body.r-membre #proj,body.r-membre #rbt,body.r-membre .app .thumbs{display:none!important}
@@ -307,11 +307,12 @@ html[data-theme=light] .wvd button{background:rgba(27,30,59,.18)!important}html[
 <div class="rcrow"><input id="rcf" type="text" placeholder="🔎 Une phrase entendue…" autocomplete="off" enterkeyhint="search"><button id="rcfok" type="button" style="flex:0 0 auto">Trouver</button></div>
 <button id="rcpn" class="w" type="button">⏭ Brochure suivante de l’Écriture du jour</button>
 <p id="rcinfo" class="rcinfo" aria-live="polite"></p>
-<button id="rcpick" class="p w" type="button">📂 Choisir ce qu’on projette</button>
+<button id="rclib" class="p w" type="button">📖 Projeter une brochure</button>
+<button id="rcpick" class="w" type="button">📂 Écriture du jour, versets, salutations…</button>
 <div id="rcp2" hidden>
 <div class="rctabs"><button type="button" data-r="ed" class="on">📜 Écriture du jour</button><button type="button" data-r="pr">📖 Prédications</button><button type="button" data-r="au">➕ Autres</button></div>
 <div data-rp="ed"><div id="rcprog" class="rcl"></div><button id="rcpall" class="w" type="button" style="margin-top:8px">▶ Projeter toute l’Écriture du jour</button></div>
-<div data-rp="pr" hidden><input id="rcq" type="text" placeholder="🔍 Titre ou code (ex. 63-0317)" autocomplete="off"><div id="rcres" class="rcl"></div></div>
+<div data-rp="pr" hidden><input id="rcq" type="text" placeholder="🔍 Titre ou code (ex. 63-0317)" autocomplete="off"><p class="hint" style="margin:0 0 8px">Touchez une brochure pour la projeter. Pour ne lire que certains paragraphes, tapez-les d’abord dans le champ « § à lire » plus haut.</p><div id="rcres" class="rcl"></div></div>
 <div data-rp="au" hidden><div class="rcl">
 <button type="button" data-cmd="vs">📖 Écritures lues</button><button type="button" data-cmd="sal">🤝 Salutations fraternelles</button><button type="button" data-cmd="att">⏳ Écran d’attente</button><button type="button" data-cmd="home">🏠 Fermer la brochure (accueil)</button>
 </div></div>
@@ -834,7 +835,8 @@ function rcStart(){if(!SB||!ME||RCH||isMembre()||typeof SB.channel!=="function")
   RCH.subscribe()}catch(e){RCH=null}}
 /* commandes « choisir ce qu’on projette », exécutées sur l’ordinateur du projecteur */
 function rcCmd(a){const done=()=>{setTimeout(()=>rcState(true),50);return true};
-  if(a.a==="open"){const o=LIB.find(x=>x.id===a.id);if(!o){msg("Brochure introuvable sur cet ordinateur.");return true}if(dirty)saveEdits();openS(o);if(a.par)setSel(a.par);return done()}
+  if(a.a==="open"){const o=LIB.find(x=>x.id===a.id);if(!o){msg("Brochure introuvable sur cet ordinateur.");rcInfo("⚠️ Cette brochure n’est pas dans la bibliothèque de l’ordinateur.");return done()}if(dirty)saveEdits();openS(o);if(a.par)setSel(a.par);
+    rcInfo(projecting()?"▶ « "+o.title+" » est projetée"+(a.par?" (§ "+a.par+")":"")+".":"📖 « "+o.title+" » est ouverte sur l’ordinateur. Cliquez sur « Projeter » sur l’ordinateur pour l’afficher à l’écran.");return done()}
   if(a.a==="prog"){const it=PROG.find(x=>x.id===a.id);if(!it)return true;if(dirty)saveEdits();LAST={kind:"item",id:it.id};run(()=>itemSlides(it),it.title);saveState();return done()}
   if(a.a==="progall"){if(!PROG.length)return true;if(dirty)saveEdits();LAST={kind:"prog"};run(()=>PROG.flatMap(itemSlides),"Programme du jour");saveState();return done()}
   if(a.a==="vs"){$("vall").click();return done()}if(a.a==="sal"){$("sall").click();return done()}if(a.a==="att"){$("wgo").click();return done()}
@@ -886,8 +888,12 @@ function rcSearch(){const raw=$("rcq").value.trim(),L=$("rcres");L.innerHTML="";
   if(!hits.length)L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"Aucune brochure ne correspond."}));
   hits.forEach(({o})=>{const b=document.createElement("button");b.type="button";b.className="rci";b.append("▶ ",hl(o.title,tk));const sm=document.createElement("small");sm.append(hl(o.code||"",tk));const dt=sermonDate(o.code);if(dt)sm.append(" · "+dt);b.append(sm);
     b.onclick=()=>{const par=$("rcs").value.replace(/§/g,"").trim();rcSend("open",0,{id:o.id,par});rcPickClose()};L.append(b)})}
-function rcPickClose(){$("rcp2").hidden=true;$("rcpick").textContent="📂 Choisir ce qu’on projette"}
-$("rcpick").onclick=()=>{const h=!$("rcp2").hidden;if(h){rcPickClose();return}$("rcp2").hidden=false;$("rcpick").textContent="✕ Fermer le choix";setTimeout(()=>$("rcpick").scrollIntoView({behavior:"smooth",block:"start"}),60);pollProg(true).then(rcProgList);rcProgList();rcSearch()};
+function rcPickClose(){$("rcp2").hidden=true;$("rcpick").textContent="📂 Écriture du jour, versets, salutations…";$("rclib").textContent="📖 Projeter une brochure"}
+function rcTab(r){document.querySelectorAll(".rctabs button").forEach(x=>x.classList.toggle("on",x.dataset.r===r));document.querySelectorAll("#rcp2 [data-rp]").forEach(p=>p.hidden=p.dataset.rp!==r)}
+$("rclib").onclick=()=>{const ouvert=!$("rcp2").hidden&&!document.querySelector('#rcp2 [data-rp="pr"]').hidden;if(ouvert){rcPickClose();return}
+  rcTab("pr");$("rcp2").hidden=false;$("rclib").textContent="✕ Fermer la recherche";$("rcpick").textContent="📂 Écriture du jour, versets, salutations…";$("rcq").value="";rcSearch();
+  setTimeout(()=>{$("rclib").scrollIntoView({behavior:"smooth",block:"start"});$("rcq").focus()},60)};
+$("rcpick").onclick=()=>{const h=!$("rcp2").hidden&&document.querySelector('#rcp2 [data-rp="pr"]').hidden;if(h){rcPickClose();return}rcTab("ed");$("rclib").textContent="📖 Projeter une brochure";$("rcp2").hidden=false;$("rcpick").textContent="✕ Fermer le choix";setTimeout(()=>$("rcpick").scrollIntoView({behavior:"smooth",block:"start"}),60);pollProg(true).then(rcProgList);rcProgList();rcSearch()};
 document.querySelectorAll(".rctabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".rctabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("#rcp2 [data-rp]").forEach(p=>p.hidden=p.dataset.rp!==b.dataset.r);if(b.dataset.r==="pr")setTimeout(()=>$("rcq").focus(),50)});
 $("rcpall").onclick=()=>{rcSend("progall");rcPickClose()};let RCQT=null;$("rcq").addEventListener("input",()=>{clearTimeout(RCQT);RCQT=setTimeout(rcSearch,150)});$("rcq").addEventListener("keydown",e=>e.stopPropagation());
 document.querySelectorAll("#rcp2 [data-cmd]").forEach(b=>b.onclick=()=>{rcSend(b.dataset.cmd);rcPickClose()});

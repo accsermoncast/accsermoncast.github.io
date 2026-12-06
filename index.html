@@ -309,6 +309,11 @@ body.r-membre .nav .rc-top{display:none!important}
 .projm[hidden]{display:none}.projm button{flex-direction:column;align-items:flex-start;gap:2px;text-align:left;justify-content:flex-start;white-space:normal;padding:10px 12px}.projm small{display:block;color:var(--mu);font-size:11.5px;font-weight:400}
 #sallebtn{display:none!important}
 .appver{display:inline-block;margin-top:4px;font-size:11px;color:var(--mu);opacity:.8}
+/* v15 : saisie des versets */
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 70px 96px;gap:8px}.vrow input{min-width:0}
+.vsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:0}.vsug:empty{display:none}
+.vsug button{padding:6px 12px;border-radius:999px;font-size:13px}.vsug button:first-child{background:var(--g);color:#fff;border-color:transparent}
+#vlist .vedit{outline:2px solid var(--v);outline-offset:2px;border-radius:10px}
 </style>
 </head>
 <body class="locked">
@@ -431,7 +436,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <aside class="pn thumbs" aria-label="Diapositives"><div class="th-h">Diapositives <span id="cnt"></span> <span id="selchip" hidden></span></div>
 <div class="selbar"><input id="sel" type="text" placeholder="§ à lire : ex. 10-15, 22" aria-label="Paragraphes à projeter" autocomplete="off"><button id="selok" type="button" title="Ne projeter que ces paragraphes">🎯</button><button id="selx" type="button" title="Revenir à toute la brochure" hidden>Tout</button><button id="selprog" class="prg-only" type="button" title="Ajouter cette brochure (et les paragraphes choisis) à l’Écriture du jour">📜➕</button></div><div id="list"></div></aside>
 <main class="stage">
-<div class="status"><span id="recst" class="recst" hidden title="Les paragraphes projetés sont enregistrés dans le calendrier">● Culte enregistré</span><p id="info">Ouvrez le menu ☰ pour charger une prédication.</p></div>
+<div class="status"><span id="recst" class="recst" hidden title="Pendant le direct, les brochures et versets projetés sont notés dans le calendrier">● Direct : noté au calendrier</span><p id="info">Ouvrez le menu ☰ pour charger une prédication.</p></div>
 <div id="welcome"></div>
 <div class="pw"><div id="prev"></div></div>
 <div class="ctrl">
@@ -487,11 +492,12 @@ body.r-membre .nav .rc-top{display:none!important}
 <button id="wgo" class="p w" type="button" style="margin-top:10px">▶ Projeter l’écran d’attente</button>
 </div>
 <div class="dv" id="tv" hidden>
-<p class="hint">Reportez ici les versets lus par le pasteur pendant le culte, pour les projeter. Ils sont notés dans le calendrier du culte en cours (3 versets au plus par diapositive).</p>
-<h3>Ajouter un verset</h3>
-<input id="vref" type="text" placeholder="Référence (ex. Hébreux 11.1-3)" maxlength="80" autocomplete="off">
-<textarea id="vtext" rows="4" placeholder="Texte du verset (recopié de votre application Bible)" style="margin-top:8px"></textarea>
+<p class="hint">Reportez ici les versets lus pendant le culte, pour les projeter. Ils sont notés dans le calendrier quand ils sont projetés pendant le direct. Tapez le début du livre : « Da » propose Daniel.</p>
+<h3 id="vtitre">Ajouter un verset</h3>
+<div class="vrow"><input id="vbook" type="text" placeholder="Livre (ex. Da)" maxlength="40" autocomplete="off" autocapitalize="words" aria-label="Livre"><input id="vchap" type="text" inputmode="numeric" placeholder="Chap." maxlength="3" autocomplete="off" aria-label="Chapitre"><input id="vvers" type="text" placeholder="Verset(s)" maxlength="20" autocomplete="off" aria-label="Verset ou versets, ex. 20 ou 20-22"></div>
+<div id="vsug" class="vsug"></div>
 <div class="g2b" style="margin-top:8px"><button id="vadd" type="button">➕ Ajouter</button><button id="vaddp" class="p" type="button">➕ Ajouter et projeter</button></div>
+<button id="vcancel" class="w" type="button" style="margin-top:8px" hidden>✕ Annuler la modification</button>
 <h3>Versets du culte (<span id="vn">0</span>)</h3>
 <div class="vl" id="vlist"></div>
 <button id="vall" class="p w" type="button" style="margin-top:10px">▶ Projeter tous les versets</button>
@@ -571,7 +577,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.innerHTML=""}}</script>
 <script>
 /* ===== VERSION DE L’APPLI : à changer ici seulement, à chaque nouvelle version ===== */
-const APP_VERSION="Version 14 · 05/12/2026";
+const APP_VERSION="Version 15 · 06/12/2026";
 /* ===== CONFIGURATION (à remplir après la création du projet Supabase) ===== */
 const CONFIG={
   SUPABASE_URL:"https://ncpndcqndabyykoyuzuj.supabase.co",
@@ -1398,19 +1404,47 @@ function verseSlides(list){const max=maxChars(),out=[];let g=[],len=0;const src0
     if(ch.length>1){flush();ch.forEach((c,i)=>{g=[{id:v.id,ref:v.ref,t:c,part:i>0}];flush()});return}
     if(g.length>=nPer("vs")||(g.length&&len+txt.length>max*1.8))flush();g.push({id:v.id,ref:v.ref,t:txt});len+=txt.length});
   flush();return out.map((s,i,a)=>({...s,part:i+1,parts:a.length}))}
+const LIVRES=["Genèse","Exode","Lévitique","Nombres","Deutéronome","Josué","Juges","Ruth","1 Samuel","2 Samuel","1 Rois","2 Rois","1 Chroniques","2 Chroniques","Esdras","Néhémie","Esther","Job","Psaumes","Proverbes","Ecclésiaste","Cantique des cantiques","Ésaïe","Jérémie","Lamentations","Ézéchiel","Daniel","Osée","Joël","Amos","Abdias","Jonas","Michée","Nahum","Habacuc","Sophonie","Aggée","Zacharie","Malachie",
+  "Matthieu","Marc","Luc","Jean","Actes","Romains","1 Corinthiens","2 Corinthiens","Galates","Éphésiens","Philippiens","Colossiens","1 Thessaloniciens","2 Thessaloniciens","1 Timothée","2 Timothée","Tite","Philémon","Hébreux","Jacques","1 Pierre","2 Pierre","1 Jean","2 Jean","3 Jean","Jude","Apocalypse"];
+const LIVRE_ALIAS={isaie:"Ésaïe",psaume:"Psaumes",ps:"Psaumes",cantique:"Cantique des cantiques",qohelet:"Ecclésiaste",ap:"Apocalypse",apo:"Apocalypse",mt:"Matthieu",mc:"Marc",lc:"Luc",jn:"Jean",rm:"Romains",he:"Hébreux",heb:"Hébreux"};
+const nzL=t=>norm(String(t||"")).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+function livresPour(q){const n=nzL(q),c=n.replace(/ /g,"");if(!n)return[];const out=[];
+  if(LIVRE_ALIAS[c])out.push(LIVRE_ALIAS[c]);
+  LIVRES.forEach(L=>{const m=nzL(L),mc=m.replace(/ /g,"");if(mc.startsWith(c)||m.split(" ").some(w=>!/^\d$/.test(w)&&w.startsWith(n)))if(!out.includes(L))out.push(L)});
+  return out.slice(0,8)}
+function livreExact(q){const n=nzL(q);return LIVRES.find(L=>nzL(L)===n)||(LIVRE_ALIAS[n.replace(/ /g,"")]&&nzL(LIVRE_ALIAS[n.replace(/ /g,"")])===nzL(LIVRE_ALIAS[n.replace(/ /g,"")])&&n.length>3?LIVRE_ALIAS[n.replace(/ /g,"")]:null)}
+function vSug(){const B=$("vsug");B.innerHTML="";const q=$("vbook").value;if(!q.trim()||livreExact(q)===q.trim())return;
+  livresPour(q).forEach(L=>{const b=el("button","",L);b.type="button";b.addEventListener("pointerdown",e=>e.preventDefault());b.onclick=()=>{$("vbook").value=L;B.innerHTML="";$("vchap").focus()};B.append(b)})}
+function vFixBook(){const v=$("vbook").value.trim();if(!v)return;const ex=livreExact(v);if(ex){$("vbook").value=ex;return}const L=livresPour(v);if(L.length)$("vbook").value=L[0]}
+function vRef(book,ch,vs){return (book==="Psaumes"?"Psaume":book)+" "+ch+(vs?":"+vs:"")}
+function vParse(v){if(v.livre)return{livre:v.livre,chap:v.chap||"",vers:v.vers||""};const m=/^(.+?)\s+(\d+)(?:\s*[.:]\s*(.+))?$/.exec(String(v.ref||"").trim());
+  if(!m)return{livre:v.ref||"",chap:"",vers:""};const b=m[1]==="Psaume"?"Psaumes":m[1];return{livre:b,chap:m[2],vers:(m[3]||"").replace(/\s+/g,"")}}
+let VEDIT=null;
+function vForm(edit){VEDIT=edit||null;$("vtitre").textContent=VEDIT?"Modifier le verset":"Ajouter un verset";$("vadd").textContent=VEDIT?"💾 Enregistrer":"➕ Ajouter";$("vaddp").textContent=VEDIT?"💾 Enregistrer et projeter":"➕ Ajouter et projeter";$("vcancel").hidden=!VEDIT;
+  if(!VEDIT){$("vbook").value=$("vchap").value=$("vvers").value=""}else{const f=vParse(VEDIT);$("vbook").value=f.livre;$("vchap").value=f.chap;$("vvers").value=f.vers}$("vsug").innerHTML="";renderVS()}
 function renderVS(){$("vn").textContent=VS.length;const L=$("vlist");L.innerHTML="";if(!VS.length){L.append(el("p","hint","Aucun verset pour l’instant."))}
-  VS.forEach((v,i)=>{const d=el("div",""),t=el("div","vt");t.append(el("b","",v.ref),el("small","",v.text||"(sans texte)"));
+  VS.forEach((v,i)=>{const d=el("div",VEDIT&&VEDIT.id===v.id?"vedit":""),t=el("div","vt");t.append(el("b","",v.ref));if(v.text)t.append(el("small","",v.text));t.style.cursor="pointer";t.title="Modifier";t.onclick=()=>{vForm(v);$("vbook").focus()};
+    const ed=el("button","","✏️");ed.type="button";ed.title="Modifier ce verset";ed.onclick=()=>{vForm(v);$("vchap").focus()};
     const pj=el("button","","▶");pj.type="button";pj.title="Projeter ce verset";pj.onclick=()=>projVS([v],v.ref);
     const up=el("button","","▲");up.type="button";up.title="Monter";up.onclick=()=>{if(i){[VS[i-1],VS[i]]=[VS[i],VS[i-1]];saveState();renderVS()}};
-    const x=el("button","","✕");x.type="button";x.title="Retirer de la liste";x.onclick=()=>{VS.splice(i,1);saveState();renderVS()};d.append(t,pj,up,x);L.append(d)})}
-function projVS(list,name){if(!list.length){msg("Ajoutez d’abord un verset.");return}if(!okLose())return;run(()=>verseSlides(list),"📖 "+name);LAST={kind:"vs"};saveState()}
-function addVS(project){const ref=$("vref").value.replace(/\s+/g," ").trim(),text=$("vtext").value.trim();if(!ref){msg("Indiquez la référence du verset (ex. Jean 3.16).");$("vref").focus();return}
-  const v={id:"v"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ref:ref.slice(0,80),text:text.slice(0,4000),at:Date.now()};VS.push(v);
-  queueRec("txt-"+v.id,v.ref,"","verset",VS.length);$("vref").value="";$("vtext").value="";saveState();renderVS();
-  msg("📖 « "+v.ref+" » ajouté et noté dans le calendrier du culte.");if(project)projVS([v],v.ref);else $("vref").focus()}
-$("vadd").onclick=()=>addVS(false);$("vaddp").onclick=()=>addVS(true);$("vall").onclick=()=>projVS(VS,"Versets lus ("+VS.length+")");
-$("vclr").onclick=()=>{if(!VS.length||!confirm("Vider la liste des versets ? (ils restent notés dans le calendrier)"))return;VS=[];saveState();renderVS()};
-["vref","vtext"].forEach(i=>$(i).addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"&&(i==="vref"||e.ctrlKey)){e.preventDefault();if(i==="vref")$("vtext").focus();else addVS(false)}}));
+    const x=el("button","","✕");x.type="button";x.title="Retirer de la liste";x.onclick=()=>{if(VEDIT&&VEDIT.id===v.id)vForm(null);VS.splice(i,1);saveState();renderVS()};d.append(t,ed,pj,up,x);L.append(d)})}
+function projVS(list,name){if(!list.length){msg("Ajoutez d’abord un verset.");return}if(!okLose())return;run(()=>verseSlides(list),"✝️ "+name);LAST={kind:"vs"};saveState()}
+function addVS(project){vFixBook();const book=$("vbook").value.replace(/\s+/g," ").trim(),ch=$("vchap").value.replace(/\D/g,""),vs=$("vvers").value.replace(/\s+/g,"").replace(/[^0-9,\-–a-z]/gi,"").replace(/–/g,"-");
+  if(!book){msg("Indiquez le livre (ex. Da pour Daniel).");$("vbook").focus();return}if(!ch){msg("Indiquez le chapitre.");$("vchap").focus();return}
+  const known=LIVRES.includes(book),ref=vRef(book,ch,vs).slice(0,80);
+  if(VEDIT){const v=VS.find(x=>x.id===VEDIT.id);if(v){Object.assign(v,{ref,livre:book,chap:ch,vers:vs,at:Date.now()});}
+    saveState();const vv=v;vForm(null);
+    if(LAST&&LAST.kind==="vs"&&slides.some(sl=>sl.vs&&sl.vs.some(x=>x.id===(vv&&vv.id)))){const k=cur;cut();cur=Math.min(k,Math.max(0,slides.length-1));show()}
+    msg("✏️ Verset modifié : « "+ref+" »"+(known?"":" (livre non reconnu, vérifiez l’orthographe)")+".");if(project&&vv)projVS([vv],vv.ref);else $("vbook").focus();return}
+  const v={id:"v"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ref,livre:book,chap:ch,vers:vs,text:"",at:Date.now()};VS.push(v);
+  vForm(null);saveState();msg("✝️ « "+v.ref+" » ajouté"+(known?"":" (livre non reconnu, vérifiez l’orthographe)")+". Touchez ✏️ pour le modifier.");if(project)projVS([v],v.ref);else $("vbook").focus()}
+$("vadd").onclick=()=>addVS(false);$("vaddp").onclick=()=>addVS(true);$("vcancel").onclick=()=>vForm(null);$("vall").onclick=()=>projVS(VS,"Versets lus ("+VS.length+")");
+$("vclr").onclick=()=>{if(!VS.length||!confirm("Vider la liste des versets ? (ceux projetés pendant le direct restent notés dans le calendrier)"))return;VS=[];vForm(null);saveState();renderVS()};
+$("vbook").addEventListener("input",vSug);$("vbook").addEventListener("blur",()=>{vFixBook();setTimeout(()=>{$("vsug").innerHTML=""},150)});
+$("vbook").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"||(e.key==="Tab"&&!e.shiftKey&&$("vsug").firstChild)){if(e.key==="Enter")e.preventDefault();vFixBook();$("vsug").innerHTML="";if(e.key==="Enter")$("vchap").focus()}if(e.key==="Escape"&&VEDIT)vForm(null)});
+$("vchap").addEventListener("input",()=>{const c=$("vchap");c.value=c.value.replace(/\D/g,"")});
+$("vchap").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();$("vvers").focus()}if(e.key==="Escape"&&VEDIT)vForm(null)});
+$("vvers").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();addVS(false)}if(e.key==="Escape"&&VEDIT)vForm(null)});
 /* ===== Écran d’attente ===== */
 let WAIT={start:"10:00",ann:"",vs:true};
 function waitUI(){$("wst").value=WAIT.start||"10:00";$("wan").value=WAIT.ann||"";$("wvs").checked=WAIT.vs!==false}
@@ -1574,11 +1608,12 @@ function cidOf(d){return ymd(d)+"-"+periode(d)}
 function projecting(){return !!(pw&&!pw.closed)||SALLE}
 const LIEU_DEFAUT="Chartres";
 function lastLieu(){try{return localStorage.getItem("acc-lieu")||LIEU_DEFAUT}catch(e){return LIEU_DEFAUT}}
-function recUI(){const r=$("recst");if(r)r.hidden=!(SB&&projecting())}
+function recUI(){const r=$("recst");if(r)r.hidden=!(SB&&projecting()&&typeof wasLive!=="undefined"&&wasLive===true&&!!liveCid)}
 function queueRec(lib,titre,code,par,ordre){if(!SB||!ME)return;const now=new Date(),id=liveCid||cidOf(now),k=id+"|"+lib+"|"+par;if(REC.sent.has(k)||REC.q.has(k))return;
   REC.q.set(k,{culte_id:id,lib_id:lib,titre:titre||"",code:code||"",paragraphe:par,ordre:ordre||0,vu_at:now.toISOString()});clearTimeout(REC.t);REC.t=setTimeout(flushRec,1500)}
-function record(){recUI();if(NOREC||!SB||!projecting()||blank||restoring||isMembre())return;const s=slides[cur];if(!s)return;if(s.sal||s.att)return;
-  if(s.vs){s.vs.forEach(v=>queueRec("txt-"+v.id,v.ref,"","verset",cur));return}
+function enDirect(){return wasLive===true&&!!liveCid}
+function record(){recUI();if(NOREC||!SB||!projecting()||!enDirect()||blank||restoring||isMembre())return;   // v15 : rien n’est noté hors du directconst s=slides[cur];if(!s)return;if(s.sal||s.att)return;
+  if(s.vs){s.vs.forEach(v=>queueRec("txt-"+v.id+"@"+norm(v.ref).replace(/[^a-z0-9]+/g,""),v.ref,"","verset",cur));return}
   let src=s.src;if(!src&&LAST&&LAST.kind==="lib"){const o=LIB.find(x=>x.id===LAST.id);if(o)src={id:o.id,title:o.title,code:o.code||""}}
   if(!src)return;const now=new Date(),id=liveCid||cidOf(now),par=s.cover?"titre":s.lab?String(s.lab).replace(/^§\s*/,"§ "):"diapo "+(cur+1),k=id+"|"+src.id+"|"+par;
   if(REC.sent.has(k)||REC.q.has(k))return;

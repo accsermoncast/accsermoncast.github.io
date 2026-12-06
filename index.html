@@ -618,10 +618,23 @@ function renderLib(){
   $("lc").textContent=LIB.length;const L=$("lib");L.innerHTML="";const hu=id=>{const h=HIST.find(x=>x.id===id);return h?h.at:0};
   LIB.slice().sort((a,b)=>hu(b.id)-hu(a.id)||(a.code<b.code?-1:1)).forEach(o=>{const d=document.createElement("div");
     const t=document.createElement("span");t.textContent=(o.code?o.code+" · ":"")+o.title;t.style.flex="1";d.append(t);
+    if(!isMembre()){const e2=document.createElement("span");e2.className="x";e2.textContent="✏️";e2.title="Modifier le titre";
+      e2.onclick=ev=>{ev.stopPropagation();editTitre(o,d,t)};d.append(e2)}
     if(canProg()){const x=document.createElement("span");x.className="x";x.textContent="✕";x.title="Retirer de la bibliothèque (pour tout le monde)";
       x.onclick=e=>{e.stopPropagation();if(x.dataset.a){delBro(o)}else{x.dataset.a="1";x.textContent="Retirer ?";x.style.color="#c0392b";setTimeout(()=>{x.dataset.a="";x.textContent="✕";x.style.color=""},3000)}};d.append(x)}
     d.onclick=()=>openS(o);L.appendChild(d)});
 }
+function editTitre(o,d,t){if(d.querySelector("input"))return;const i=document.createElement("input");i.type="text";i.value=o.title;i.maxLength=200;i.style.cssText="flex:1;min-width:0;font:inherit;padding:4px 6px";
+  t.replaceWith(i);i.focus();i.select();let fini=false;
+  const fin=ok=>{if(fini)return;fini=true;const v=fixTxt(i.value).replace(/\s+/g," ").trim().slice(0,200);if(ok&&v&&v!==o.title)setTitre(o,v);else renderLib()};
+  i.onclick=e=>e.stopPropagation();i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();fin(true)}if(e.key==="Escape")fin(false)};i.onblur=()=>fin(true)}
+function setTitre(o,v){if(dirty)saveEdits();const old=o.title;o.title=v;
+  if(o.slides&&o.slides[0]&&o.slides[0].cover){const cv=coverSlide({id:o.id,title:v,code:o.code||""},o.pages);o.slides[0]={t:cv.t,lab:"",part:1,parts:1,cover:true}}
+  dbOp(st=>st.put(o));cloud(()=>SB.from("predications").update(o.slides?{title:v,slides:o.slides}:{title:v}).eq("id",o.id),"le titre");
+  HIST.forEach(h=>{if(h.id===o.id)h.title=v});
+  if(PROG.some(p=>p.libId===o.id)){PROG.forEach(p=>{if(p.libId===o.id&&(p.title===old||!p.title))p.title=v});saveProg()}
+  if(CURSRC&&CURSRC.id===o.id){CURSRC.title=v;curTitle=v;(FULL||slides).forEach(x=>{if(x.src&&x.src.id===o.id)x.src.title=v});const k=cur;cut();cur=Math.min(k,slides.length-1);show()}
+  renderLib();saveState();msg("✏️ Titre modifié : « "+v+" ».")}
 function delBro(o){LIB=LIB.filter(y=>y.id!==o.id);dbOp(st=>st.delete(o.id));cloud(()=>SB.from("predications").delete().eq("id",o.id),"la suppression");
   HIST=HIST.filter(h=>h.id!==o.id);delete FB[o.id];
   const inProg=PROG.some(p=>p.libId===o.id);if(inProg){PROG=PROG.filter(p=>p.libId!==o.id);saveProg()}

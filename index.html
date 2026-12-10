@@ -153,6 +153,10 @@ body.live .nav .yt{animation:liveglow 1.1s ease-in-out infinite}
 dialog{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:16px;max-width:440px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(5,6,20,.65);backdrop-filter:blur(3px)}
 dialog .btn,dialog button{width:100%}
+#cbl .cbr{display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--bd)}
+#cbl .cbr .cbt{flex:1;min-width:0}#cbl .cbr .cbt small{display:block;opacity:.65;font-size:11px}
+#cbl .cbr button{width:auto;flex:0 0 auto;padding:5px 10px;font-size:12px}
+#cbl .cbr.ok .cbt b::after{content:" ✓";color:#16a34a}
 /* ----- écran de code ----- */
 #gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px}
 body.locked #gate{display:flex}
@@ -482,6 +486,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <h3>Ajouter</h3>
 <label class="btn p w" tabindex="0" role="button">📄 Charger un fichier (PDF, Word, texte)<input id="file" type="file" accept=".pdf,.docx,.txt,.html,.htm" hidden></label>
 <button id="pb" class="w" type="button" style="margin-top:8px">📋 Coller le texte (depuis The Table)</button>
+<button id="cbb" class="w" type="button" style="margin-top:8px">📚 Prédications de branham.org</button>
 <h3>Bibliothèque (<span id="lc">0</span>)</h3><p class="hint" id="sync" style="margin:0 0 6px"></p><div id="lib"></div>
 </div>
 <div class="dv" id="tw" hidden>
@@ -576,6 +581,14 @@ body.r-membre .nav .rc-top{display:none!important}
 <button class="p" id="dl" style="margin-top:8px">📄 Charger le PDF téléchargé</button>
 <button id="dp" style="margin-top:8px">📋 Coller le texte à la place</button>
 <button id="dc" style="margin-top:8px">Annuler</button></dialog>
+<dialog id="cbd" style="max-width:560px;width:calc(100% - 24px)"><b>Prédications de branham.org</b>
+<p class="hint" id="cbh">Cherchez par titre, code (ex. 63-0318) ou année, puis cliquez sur « Importer » : la brochure est ajoutée à la Bibliothèque pour toute l’équipe.</p>
+<input id="cbq" type="search" placeholder="Rechercher : titre, code, lieu…" autocomplete="off" style="margin-top:8px">
+<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><select id="cby" style="flex:1"><option value="">Toutes les années</option></select><label class="hint" style="display:flex;gap:4px;align-items:center;white-space:nowrap;margin:0"><input type="checkbox" id="cbn" style="width:auto"> Pas encore importées</label></div>
+<p class="hint" id="cbc" style="margin:6px 0 0"></p>
+<div id="cbl" style="max-height:52vh;overflow:auto;margin-top:6px"></div>
+<p class="hint" style="margin-top:8px;font-size:11px">Textes © Voice Of God Recordings (branham.org), réservés à l’usage de l’assemblée.</p>
+<button id="cbx" style="margin-top:8px">Fermer</button></dialog>
 <dialog id="pd"><b>Coller le texte d’une prédication</b>
 <p class="hint">Dans The Table : cliquez au début du texte, puis Maj+clic à la fin (ou faites glisser la souris), Ctrl+C, et collez ici avec Ctrl+V. Les numéros de paragraphe sont reconnus.</p>
 <textarea id="pt" rows="10" placeholder="Collez le texte ici…" style="margin-top:8px"></textarea>
@@ -1041,6 +1054,8 @@ document.addEventListener("keydown",key);
 $("file").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f||!okLose())return;
   $("info").textContent="Lecture du fichier…";if(!/\.pdf$/i.test(f.name)){await loadOther(f);return}
+  await loadPdf(f,null)};
+async function loadPdf(f,meta){
   let ww=null,task=null;
   try{
     const data=await f.arrayBuffer();try{ww=WKURL?new Worker(WKURL):null}catch(e){ww=null}
@@ -1063,14 +1078,15 @@ $("file").onchange=async e=>{
       const med=dy.length?dy[Math.floor(dy.length/2)]:12;
       L.forEach((l,i)=>{if(i&&Math.abs(L[i-1].y-l.y)>med*1.5)l.g=true})});
     if(!pages.some(p=>p.length)){$("info").textContent="Aucun texte trouvé : ce PDF est peut-être une image scannée.";return}
-    const nm=f.name.replace(/\.pdf$/i,""),code=(nm.match(/(\d{2}-\d{4}[A-Za-z]?)/)||[])[1]||"";
-    const tl=((pages[0]||[]).concat(pages[1]||[]).find(l=>/[A-ZÉÈÀ]{3}/.test(l.t)&&l.t===l.t.toUpperCase()&&!/PAROLE/.test(l.t))||{}).t||nm;
+    const nm=f.name.replace(/\.pdf$/i,""),code=(meta&&meta.code)||(nm.match(/(\d{2}-\d{4}[A-Za-z]?)/)||[])[1]||"";
+    const tl=(meta&&meta.title)||((pages[0]||[]).concat(pages[1]||[]).find(l=>/[A-ZÉÈÀ]{3}/.test(l.t)&&l.t===l.t.toUpperCase()&&!/PAROLE/.test(l.t))||{}).t||nm;
     const o={id:code||nm,code,title:tl,pages,added:Date.now(),used:Date.now()};saveS(o);
     try{$("dlg").close()}catch(e){}
     curTitle=tl;CURSRC={id:o.id,title:tl,code:o.code||""};cur=0;cut();LAST={kind:"lib",id:o.id};saveState();menu(false);
-  }catch(err){console.warn("ACC pdf",err);$("info").textContent="Impossible de lire ce PDF."}
+    return true;
+  }catch(err){console.warn("ACC pdf",err);$("info").textContent="Impossible de lire ce PDF.";return false}
   finally{try{task&&task.destroy()}catch(e){}try{ww&&ww.terminate()}catch(e){}}
-};
+}
 let pMode=$("mode").value,pNb=$("nb").value;
 $("mode").onchange=()=>{if(!okLose()){$("mode").value=pMode;return}pMode=$("mode").value;saveState();cut()};
 let SZT=null,SZM=0;
@@ -1246,6 +1262,46 @@ async function loadOther(f){
 $("ad").onclick=()=>{const i=slides.length?cur+1:0,ns={t:"Nouvelle diapositive",lab:"",part:1,parts:1};if(slides[cur]&&slides[cur].src)ns.src=slides[cur].src;if(FULL){const j=FULL.indexOf(slides[cur]);FULL.splice(j+1,0,ns)}slides.splice(i,0,ns);edited();cur=i;blank=false;list();show();const e=$("ed");e.focus();e.select()};
 $("ds").onclick=()=>{if(!slides.length)return;if(FULL){const j=FULL.indexOf(slides[cur]);if(j>=0)FULL.splice(j,1)}slides.splice(cur,1);edited();if(cur>=slides.length)cur=Math.max(0,slides.length-1);list();show()};
 $("pb").onclick=()=>{$("pt").value="";try{$("pd").showModal()}catch(e){}};
+/* ===== 1.0.0 : catalogue des prédications de branham.org (import à la demande) ===== */
+let CBR=null,CBBUSY=false;
+const cbNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ");
+const cbHave=c=>LIB.some(o=>o.code===c||o.id===c);
+async function cbLoad(){if(CBR)return CBR;if(!SB)throw new Error("hors ligne");
+  const r=await SB.from("catalogue_branham").select("code,titre,lieu,duree,pdf").order("code");
+  if(r.error)throw r.error;CBR=r.data||[];
+  const ys=[...new Set(CBR.map(x=>x.code.slice(0,2)))].sort();const s=$("cby");ys.forEach(y=>{const o=document.createElement("option");o.value=y;o.textContent="19"+y;s.append(o)});
+  return CBR}
+function cbRender(){const L=$("cbl");L.innerHTML="";if(!CBR)return;
+  const q=cbNorm($("cbq").value).trim().split(/\s+/).filter(Boolean),y=$("cby").value,nv=$("cbn").checked;
+  const res=CBR.filter(x=>(!y||x.code.startsWith(y))&&(!nv||!cbHave(x.code))&&q.every(w=>cbNorm(x.code+" "+x.titre+" "+x.lieu).includes(w)));
+  $("cbc").textContent=res.length+" prédication"+(res.length>1?"s":"")+" sur "+CBR.length+" · "+CBR.filter(x=>cbHave(x.code)).length+" déjà dans la Bibliothèque";
+  res.slice(0,150).forEach(x=>{const d=document.createElement("div"),h=cbHave(x.code);d.className="cbr"+(h?" ok":"");
+    const t=document.createElement("div");t.className="cbt";const b=document.createElement("b");b.textContent=x.titre;const sm=document.createElement("small");sm.textContent=x.code+" · "+(x.lieu||"")+(x.duree?" · "+x.duree:"");t.append(b,sm);
+    const btn=document.createElement("button");btn.type="button";
+    if(h){btn.textContent="Ouvrir";btn.onclick=()=>{const o=LIB.find(o=>o.code===x.code||o.id===x.code);if(o){try{$("cbd").close()}catch(e){}openS(o)}}}
+    else if(isMembre()){btn.textContent="—";btn.disabled=true;btn.title="Réservé à l’équipe"}
+    else{btn.className="p";btn.textContent="Importer";btn.onclick=()=>cbImport(x,btn)}
+    d.append(t,btn);L.append(d)});
+  if(res.length>150){const p=document.createElement("p");p.className="hint";p.textContent="… "+(res.length-150)+" autres : précisez la recherche.";L.append(p)}}
+async function cbImport(x,btn){if(CBBUSY)return;if(!okLose())return;CBBUSY=true;const old=btn.textContent;btn.disabled=true;btn.textContent="⏳ Téléchargement…";
+  try{const r=await SB.functions.invoke("branham-pdf",{body:{u:x.pdf}});
+    if(r.error){let m=r.error.message||String(r.error);try{const j=await r.error.context.json();if(j&&j.error)m=j.error}catch(e){}throw new Error(m)}
+    const blob=r.data instanceof Blob?r.data:new Blob([r.data]);if(!blob.size)throw new Error("fichier vide");
+    btn.textContent="⏳ Découpage…";
+    const f=new File([blob],x.code+".pdf",{type:"application/pdf"});
+    const ok=await loadPdf(f,{code:x.code,title:x.titre});
+    if(!ok)throw new Error("PDF illisible");
+    try{$("cbd").close()}catch(e){}msg("📚 « "+x.titre+" » ajoutée à la Bibliothèque.")}
+  catch(e){console.warn("ACC branham",e);btn.disabled=false;btn.textContent=old;
+    alertCb("Import impossible : "+(e.message||e)+(/not found|404|Failed to send/i.test(String(e.message))?" (le relais branham-pdf est-il bien déployé ?)":""))}
+  finally{CBBUSY=false}}
+function alertCb(t){const h=$("cbh");h.textContent=t;h.style.color="var(--err)";setTimeout(()=>{h.style.color="";h.textContent="Cherchez par titre, code (ex. 63-0318) ou année, puis cliquez sur « Importer » : la brochure est ajoutée à la Bibliothèque pour toute l’équipe."},8000)}
+$("cbb").onclick=async()=>{try{$("cbd").showModal()}catch(e){}$("cbl").innerHTML='<p class="hint">Chargement du catalogue…</p>';
+  try{await cbLoad();cbRender();setTimeout(()=>$("cbq").focus(),50)}
+  catch(e){console.warn("ACC catalogue",e);$("cbl").innerHTML="";const p=document.createElement("p");p.className="hint";p.style.color="var(--err)";
+    p.textContent=SB?"Catalogue introuvable : exécutez supabase_catalogue_branham.sql dans Supabase.":"Connexion à la base nécessaire.";$("cbl").append(p)}};
+let CBT=null;$("cbq").oninput=()=>{clearTimeout(CBT);CBT=setTimeout(cbRender,150)};$("cby").onchange=cbRender;$("cbn").onchange=cbRender;
+$("cbx").onclick=()=>{try{$("cbd").close()}catch(e){}};
 $("dp").onclick=()=>{$("dlg").close();$("pb").click()};
 $("pcn").onclick=()=>$("pd").close();
 $("pok").onclick=()=>{

@@ -467,6 +467,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <button data-tab="tk" type="button">📅 Calendrier</button>
 <button data-tab="tst" type="button">📊 Statistiques</button>
 <a class="btn yt" id="ytl" href="https://www.youtube.com/@assembleechretiennedechartres" target="_blank" rel="noopener" title="Revoir les cultes sur notre chaîne YouTube"><span class="off">▶ Ce que vous avez raté</span><span class="on"><i class="dot"></i>EN DIRECT — Regarder</span></a>
+<p id="yttl" class="hint" hidden style="grid-column:1/-1;margin:2px 4px 4px;font-weight:600;color:var(--tx)"></p>
 <p class="nsec">⚙️ Outils</p>
 <button id="rcopen" class="eq-only nt" type="button" title="Piloter les diapositives depuis ce téléphone">📱 Télécommande</button>
 <button id="offprep" class="eq-only nt" type="button" title="Garder sur cet appareil tout ce qu’il faut pour projeter sans Internet">📥 Hors ligne</button>
@@ -1525,9 +1526,9 @@ async function pdfCulte(c,by,vs,btn){const old=btn.textContent;btn.disabled=true
       const L=doc.splitTextToSize(clean(v),W-2*M-38);L.forEach((l,i)=>{if(i)need(5);doc.text(l,M+38,y);y+=5})};
     // en-tête
     if(logo)doc.addImage(logo,"PNG",M,y-2,24,24);doc.setFont("helvetica","bold");doc.setFontSize(17);doc.setTextColor(...VIO);doc.text("Assemblée Chrétienne de Chartres",M+30,y+6);
-    doc.setFont("helvetica","normal");doc.setFontSize(12);doc.setTextColor(...TXT);doc.text("Résumé du culte",M+30,y+13);doc.setFontSize(11);doc.setTextColor(...GRY);doc.text(cap(jour)+" — "+(c.periode||""),M+30,y+19.5);y+=30;
+    doc.setFont("helvetica","normal");doc.setFontSize(12);doc.setTextColor(...TXT);doc.text(typeOf(c)==="culte"?"Résumé du culte":"Résumé : "+TYPES[typeOf(c)].toLowerCase(),M+30,y+13);doc.setFontSize(11);doc.setTextColor(...GRY);doc.text(cap(jour)+" — "+(c.periode||""),M+30,y+19.5);y+=30;
     doc.setDrawColor(214,217,238);doc.setLineWidth(.3);doc.line(M,y-3,W-M,y-3);
-    sec("Informations du culte");row("Date",cap(jour)+" ("+(c.periode||"")+")");row("Lieu",c.lieu||"—");row("Prédicateur",c.predicateur||"—");
+    sec("Informations du culte");row("Date",cap(jour)+" ("+(c.periode||"")+")");row("Type",TYPES[typeOf(c)]);row("Titre",titreOf(c));row("Lieu",c.lieu||"—");row("Prédicateur",c.predicateur||"—");
     row("Horaires",c.debut||c.fin?(c.debut?hm(c.debut):"?")+" – "+(c.fin?hm(c.fin):"?"):"—");if(c.live_url)row("Direct YouTube",c.live_url);
     if(Array.isArray(c.programme)&&c.programme.length){sec("Écriture du jour prévue");c.programme.forEach(i=>para("•  "+(i.code?i.code+" · ":"")+i.title+(i.par?" — § "+i.par:""),10.5,"normal",TXT,2))}
     sec("Brochures lues ("+by.size+")");if(!by.size)para("Aucune brochure enregistrée.",10.5,"italic",GRY);
@@ -1641,9 +1642,14 @@ function lock(){document.body.classList.add("locked");document.body.classList.re
 async function enter(){document.body.classList.remove("locked");await loadAll();try{if(localStorage.getItem("acc-salle")==="1"||/[?&]salle\b/.test(location.search))salle(true,false)}catch(e){}checkLive();if(isAdmin()&&SB)loadMembres()}
 /* ===== Direct YouTube : vérifié toutes les minutes via la fonction Supabase « live-status » ===== */
 const YT="https://www.youtube.com/@assembleechretiennedechartres";
-function setLive(on,url){document.body.classList.toggle("live",on);const a=$("ytl");a.href=on&&url?url:YT;a.title=on?"L’église est en direct : rejoindre le direct":"Revoir les cultes sur notre chaîne YouTube";$("menu").title=on?"Menu (M) — EN DIRECT":"Menu (M)"}
+const TYPES={culte:"Culte",biblique:"Retransmission biblique",krefeld:"Retransmission Krefeld"};
+function typeDirect(t){t=norm(String(t||""));if(/k[rh]?e?feld|crefeld|krefelt/.test(t))return"krefeld";if(/\bculte\b/.test(t))return"culte";if(/retransmission|biblique|etude|\b\d{1,2}[.\/]\d{1,2}[.\/](19|20)\d\d\b/.test(t))return"biblique";return"culte"}
+function typeOf(c){return (c&&c.type&&TYPES[c.type])?c.type:typeDirect(c&&(c.titre_yt||c.titre))}
+function titreOf(c){return String((c&&(c.titre||c.titre_yt))||"").trim()}
+function setLive(on,url,titre){document.body.classList.toggle("live",on);const a=$("ytl");a.href=on&&url?url:YT;a.title=on?(titre?"En direct : "+titre:"L’église est en direct : rejoindre le direct"):"Revoir les cultes sur notre chaîne YouTube";
+  {const p=$("yttl");if(p){const t=on&&titre?String(titre).trim():"";p.hidden=!t;p.textContent=t?"🔴 "+TYPES[typeDirect(t)]+" : "+t:""}}$("menu").title=on?"Menu (M) — EN DIRECT":"Menu (M)"}
 async function checkLive(){if(!SB||document.body.classList.contains("locked")||document.hidden)return;
-  try{const {data,error}=await SB.functions.invoke("live-status");if(error)throw error;const d=typeof data==="string"?JSON.parse(data):data;setLive(!!(d&&d.live),d&&d.url);try{liveChange(!!(d&&d.live),d&&d.url,d&&d.start)}catch(e){}}catch(e){console.warn("ACC direct",e)}}
+  try{const {data,error}=await SB.functions.invoke("live-status");if(error)throw error;const d=typeof data==="string"?JSON.parse(data):data;setLive(!!(d&&d.live),d&&d.url,d&&d.titre);try{liveChange(!!(d&&d.live),d&&d.url,d&&d.start,d&&d.titre)}catch(e){}}catch(e){console.warn("ACC direct",e)}}
 setInterval(checkLive,60000);
 /* ===== Historique des cultes : paragraphes projetés + horaires du direct ===== */
 const REC={q:new Map(),sent:new Set(),t:null};let wasLive=null,liveCid=null;
@@ -1672,9 +1678,12 @@ async function flushRec(){if(!REC.q.size||!SB)return;const keys=[...REC.q.keys()
   if(ok)ok=await cloud(()=>SB.from("culte_lectures").upsert(rows,{onConflict:"culte_id,lib_id,paragraphe",ignoreDuplicates:true}),"les lectures du culte");
   if(ok)keys.forEach(k=>REC.sent.add(k));else rows.forEach((r,i)=>REC.q.set(keys[i],r))}
 addEventListener("pagehide",()=>{flushRec()});setInterval(recUI,3000);
-function liveChange(on,url,start){if(!SB)return;
-  if(on){const d=start?new Date(start):new Date();if(isNaN(d))return;const id=cidOf(d);
-    if(wasLive!==true||liveCid!==id){liveCid=id;SB.rpc("culte_direct",{p_id:id,p_jour:ymd(d),p_periode:periode(d),p_debut:d.toISOString(),p_fin:null,p_url:url||null}).then(r=>{if(r&&r.error)console.warn("ACC culte",r.error)})}}
+let LIVET="";
+function liveChange(on,url,start,titre){if(!SB)return;
+  if(on){const d=start?new Date(start):new Date();if(isNaN(d))return;const id=cidOf(d),t=String(titre||"").trim().slice(0,200);
+    const majT=()=>{if(t&&LIVET!==id+"|"+t&&ME&&!isMembre()){LIVET=id+"|"+t;SB.from("cultes").update({titre_yt:t}).eq("id",id).then(r=>{if(r&&r.error){LIVET="";console.warn("ACC titre",r.error)}})}};
+    if(wasLive!==true||liveCid!==id){liveCid=id;SB.rpc("culte_direct",{p_id:id,p_jour:ymd(d),p_periode:periode(d),p_debut:d.toISOString(),p_fin:null,p_url:url||null}).then(r=>{if(r&&r.error)console.warn("ACC culte",r.error);else majT()})}
+    else majT()}
   else if(wasLive===true&&liveCid){const id=liveCid;SB.rpc("culte_direct",{p_id:id,p_jour:id.slice(0,10),p_periode:id.slice(11),p_debut:null,p_fin:new Date().toISOString(),p_url:null}).then(r=>{if(r&&r.error)console.warn("ACC culte",r.error)});liveCid=null}
   wasLive=on}
 
@@ -1717,12 +1726,17 @@ async function delProg(c,i){const it=c.programme[i];if(!it||!confirm("Retirer «
   if(r.error||!r.data||!r.data.length){msg("⚠️ Suppression refusée par la base.");return}c.programme=np;renderDay(c.jour);msg("🗑️ Retiré de l’Écriture du jour de ce culte.")}
 function cleanRow(txt,cls,fn){const d=el("div",cls||"cl");d.style.cssText="display:flex;align-items:center;gap:8px";const s=el("div","",txt);s.style.flex="1";d.append(s);
   if(canClean()&&SB){const x=el("button","danger","✕");x.type="button";x.title="Retirer du calendrier (erreur)";x.style.cssText="flex:0 0 auto;padding:2px 10px";x.onclick=fn;d.append(x)}return d}
-function culteCard(c){const card=el("div","cc");const h=el("div","cch");h.append(el("b","","Culte du "+c.periode));
+function culteNom(c){return TYPES[typeOf(c)]+" du "+c.periode}
+function culteCard(c){const card=el("div","cc");const h=el("div","cch");const hb=el("b","",culteNom(c));h.append(hb);
   if(c.live_url&&/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(c.live_url)){const a=el("a","btn","▶ Revoir");a.href=c.live_url;a.target="_blank";a.rel="noopener";h.append(a)}card.append(h);
+  {const w=el("label","cf");w.append(el("span","","Type"));const sel=el("select");const auto=TYPES[typeDirect(c.titre_yt||c.titre)];
+    [["","Automatique ("+auto+")"],["culte","Culte"],["biblique","Retransmission biblique"],["krefeld","Retransmission Krefeld"]].forEach(([v,t])=>{const o=el("option","",t);o.value=v;sel.append(o)});
+    sel.value=c.type&&TYPES[c.type]?c.type:"";sel.onchange=()=>{upd(c,{type:sel.value||null});hb.textContent=culteNom(c)};w.append(sel);card.append(w)}
+  card.append(field("Titre",titreOf(c),c.titre_yt||"Titre du direct (repris de YouTube)",v=>{upd(c,{titre:v.replace(/\s+/g," ").trim().slice(0,200)})}));
   card.append(field("Lieu",c.lieu||LIEU_DEFAUT,"Lieu du culte",v=>{upd(c,{lieu:v});try{localStorage.setItem("acc-lieu",v)}catch(e){}}));
   card.append(field("Prédicateur",c.predicateur,"Nom du prédicateur",v=>upd(c,{predicateur:v})));
   const r=el("div","row");r.append(field("Début",c.debut?hm(c.debut):"","",v=>upd(c,{debut:atTime(c,v)}),"time"),field("Fin",c.fin?hm(c.fin):"","",v=>upd(c,{fin:atTime(c,v)}),"time"));card.append(r);
-  card.append(el("p","hint",c.live_url?"Horaires du direct YouTube (modifiables).":"Pas de direct détecté : horaires à compléter si besoin."));
+  card.append(el("p","hint",c.live_url?(c.debut&&!c.fin?"Heure de fin : notée automatiquement quand le direct s’arrête (modifiable).":"Horaires du direct YouTube (modifiables)."):"Pas de direct détecté : horaires à compléter si besoin."));
   const by=new Map(),vs=new Map();(c.lect||[]).forEach(x=>{const M=String(x.lib_id).startsWith("txt-")?vs:by;if(!M.has(x.lib_id))M.set(x.lib_id,{t:x.titre,c:x.code,p:[]});M.get(x.lib_id).p.push(x)});
   if(Array.isArray(c.programme)&&c.programme.length){card.append(el("h4","","📜 Écriture du jour prévue ("+c.programme.length+")"));const ul=el("div","clp");
     c.programme.forEach((i,k)=>{const lu=[...by.values(),...vs.values()].some(v=>v.t===i.title);ul.append(cleanRow((i.kind==="lib"?"📖 ":"📜 ")+(i.code?i.code+" · ":"")+i.title+(i.par?" — § "+i.par:"")+(lu?"  ✓ projeté":""),"",()=>delProg(c,k)))});card.append(ul)}
@@ -1747,7 +1761,7 @@ function culteCard(c){const card=el("div","cc");const h=el("div","cch");h.append
   if(isMembre()){card.querySelectorAll("input,textarea,select").forEach(x=>{x.disabled=true});card.querySelectorAll("button").forEach(b=>{if(b!==pdf&&b!==cp)b.remove()})}
   return card}
 function copyCulte(c,by){const d=new Date(c.jour+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  const L=["Culte du "+d+" ("+c.periode+")"];if(c.lieu)L.push("Lieu : "+c.lieu);if(c.predicateur)L.push("Prédicateur : "+c.predicateur);
+  const L=[TYPES[typeOf(c)]+" du "+d+" ("+c.periode+")"];if(titreOf(c))L.push("Titre : "+titreOf(c));if(c.lieu)L.push("Lieu : "+c.lieu);if(c.predicateur)L.push("Prédicateur : "+c.predicateur);
   if(c.debut||c.fin)L.push("Horaires : "+(hm(c.debut)||"?")+" – "+(hm(c.fin)||"?"));
   if(by.size){L.push("Brochures lues :");by.forEach(v=>L.push("• "+(v.c?v.c+" ":"")+v.t+" ("+parSummary(v.p.map(x=>x.paragraphe))+")"))}
   const vv=[...new Set((c.lect||[]).filter(x=>String(x.lib_id).startsWith("txt-")).map(x=>x.titre))];if(vv.length){L.push("Versets lus :");vv.forEach(t=>L.push("• "+t))}

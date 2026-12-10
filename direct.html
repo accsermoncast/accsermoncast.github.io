@@ -52,6 +52,7 @@ footer a{color:var(--mu)}
 
 <section class="card" id="direct" aria-live="polite">
   <div class="etat"><span class="pt"></span><span id="etat">Vérification du direct…</span></div>
+  <p id="titredirect" hidden style="margin:6px 0 0;font-weight:600"></p>
   <div class="video" id="video" hidden></div>
   <a class="btn yt" id="yt" href="https://www.youtube.com/@assembleechretiennedechartres" target="_blank" rel="noopener">▶ Ouvrir notre chaîne YouTube</a>
   <p class="mu" id="maj"></p>
@@ -95,7 +96,9 @@ function quand(jour){const a=new Date(),j=x=>x.getFullYear()+"-"+String(x.getMon
 async function direct(){
   try{const r=await fetch(SB+"/functions/v1/live-status",{headers:H,cache:"no-store"});const d=await r.json();
     const live=!!(d&&d.live),url=sur(d&&d.url);document.body.classList.toggle("live",live);$("direct").classList.toggle("live",live);
-    $("etat").textContent=live?"🔴 Le culte est en direct":"Pas de direct en ce moment";
+    const tt=live?String((d&&d.titre)||"").trim():"",nt=tt.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const quoi=/k[rh]?e?feld|crefeld|krefelt/.test(nt)?"La retransmission de Krefeld est":/\bculte\b/.test(nt)?"Le culte est":/retransmission|biblique|etude|\b\d{1,2}[.\/]\d{1,2}[.\/](19|20)\d\d\b/.test(nt)?"La retransmission biblique est":"Le culte est";
+    $("etat").textContent=live?"🔴 "+quoi+" en direct":"Pas de direct en ce moment";$("titredirect").textContent=tt;$("titredirect").hidden=!tt;
     const id=live?idVideo(url):"";
     if(id&&id!==videoActuelle){videoActuelle=id;const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&mute=1&playsinline=1";
       f.title="Direct du culte";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";$("video").replaceChildren(f)}

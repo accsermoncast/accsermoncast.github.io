@@ -112,13 +112,13 @@ async function programme(){
   try{const r=await fetch(SB+"/rest/v1/rpc/culte_public",{method:"POST",headers:{...H,"Content-Type":"application/json"},body:"{}",cache:"no-store"});if(!r.ok)throw r.status;const d=await r.json();
     const p=d&&d.prochain;$("prochain").hidden=!p;
     if(p){$("ptitre").textContent=p.en_cours?"Culte du jour":"Prochain culte";
-      $("pdate").textContent=quand(p.jour)+" · culte du "+p.periode;
+      $("pdate").textContent=quand(p.jour)+" · culte "+(p.periode==="apresmidi"?"de l’après-midi":"du "+p.periode);
       const pr=(p.predicateur||"").trim(),li=(p.lieu||"").trim();
       $("ppred").hidden=!pr;$("ppred").textContent="🎤 "+pr;$("plieu").hidden=!li;$("plieu").textContent="📍 "+li;
       const L=Array.isArray(p.ecriture)?p.ecriture:[];$("pecr").hidden=!L.length;
       $("pliste").replaceChildren(...L.map(i=>{const x=document.createElement("li");x.textContent=(i.code?i.code+" · ":"")+i.titre+(i.par?" (§ "+i.par+")":"");return x}))}
     const k=d&&d.dernier,u=sur(k&&k.url);$("dernier").hidden=!u;
-    if(u){$("dlien").href=u;$("dtxt").textContent="Culte du "+k.periode+", "+dateFr(k.jour).toLowerCase()+"."}
+    if(u){$("dlien").href=u;$("dtxt").textContent="Culte "+(k.periode==="apresmidi"?"de l’après-midi":"du "+k.periode)+", "+dateFr(k.jour).toLowerCase()+"."}
   }catch(e){}}
 
 function tout(){direct();programme()}

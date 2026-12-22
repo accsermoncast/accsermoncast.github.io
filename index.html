@@ -82,6 +82,7 @@ body.norib .ribbon{max-height:0;padding-top:0;padding-bottom:0;opacity:0;overflo
 .lectbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.4);border-radius:12px;padding:6px 10px;font-size:13px}.lectbar small{color:var(--mu);flex-basis:100%;text-align:center}
 #lect.on{background:#0e7490;border-color:#0e7490;color:#fff;font-weight:700}
 #rclect [hidden]{display:none}
+.g3s{display:grid;grid-template-columns:4.6em 1fr 1fr;gap:8px}.g3s select{width:100%}
 #list div.air::before{content:"● SALLE";position:absolute;top:5px;right:6px;z-index:2;font:800 9px/1 "Plus Jakarta Sans",sans-serif;background:#dc2626;color:#fff;padding:3px 6px;border-radius:6px}
 #list div.air{border-color:#dc2626}
 #prepa.on{background:#f59e0b;border-color:#f59e0b;color:#111;font-weight:700}
@@ -539,7 +540,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <div class="dv" id="ts" hidden>
 <p class="hint">Salutations de nos bien-aimés : saisissez les noms puis projetez-les (4 personnes au plus par diapositive).</p>
 <h3>Ajouter une salutation</h3>
-<div class="g2b"><input id="sp" type="text" placeholder="Prénom" maxlength="40" autocomplete="off"><input id="sn" type="text" placeholder="Nom" maxlength="40" autocomplete="off"></div>
+<div class="g3s"><select id="sti" title="Frère ou Sœur"><option value="Fr">Fr</option><option value="Sr">Sr</option></select><input id="sp" type="text" placeholder="Prénom" maxlength="40" autocomplete="off"><input id="sn" type="text" placeholder="Nom" maxlength="40" autocomplete="off"></div>
 <div class="g2b" style="margin-top:8px"><input id="sv" type="text" placeholder="Ville" maxlength="50" autocomplete="off"><input id="spays" type="text" placeholder="Pays (facultatif)" maxlength="40" autocomplete="off"></div>
 <button id="sadd" class="w" type="button" style="margin-top:8px">➕ Ajouter</button>
 <h3>Salutations (<span id="snb">0</span>)</h3>
@@ -940,7 +941,7 @@ function prepa(on){PREPA=!!on;if(PREPA){FROZ=Object.assign({},slides[cur]||{t:""
 var LECT={on:false,paused:false,v:3,pos:0,key:"",idx:[],lt:0,raf:0};
 function lectTargets(){const a=[$("prev")];if(pw&&!pw.closed){const x=pw.document.getElementById("s");if(x)a.push(x)}if(SALLE)a.push($("sallein"));return a}
 function lectRef(){const t=lectTargets();return t[t.length-1]}
-function lectIdx(){const s=slides[cur];if(!s)return[];const id=sid(s),o=[];slides.forEach((x,i)=>{if(sid(x)===id&&!x.cover&&!x.att&&!x.fin&&!x.sal&&!x.vs&&String(x.t||"").trim())o.push(i)});return o}
+function lectIdx(){const s=slides[cur];if(!s)return[];const id=sid(s),o=[];slides.forEach((x,i)=>{if(sid(x)===id&&!x.cover&&!x.att&&!x.fin&&(!x.sal||s.sal)&&!x.vs&&String(x.t||"").trim())o.push(i)});return o}
 function lectBuild(el){const d=el.ownerDocument;if(!el._pr){const pr=d.createElement("div");pr.style.cssText="position:absolute;inset:0;overflow:hidden;z-index:3;pointer-events:none;display:none";const pi=d.createElement("div");pr.append(pi);el._pr=pr;el._pi=pi}
   if(el._pr.parentNode!==el)el.append(el._pr);
   if(!LECT.on||blank||!LECT.idx.length){el._pr.style.display="none";return}
@@ -949,7 +950,9 @@ function lectBuild(el){const d=el.ownerDocument;if(!el._pr){const pr=d.createEle
   if(el._pk!==k){el._pk=k;const pi=el._pi;pi.textContent="";
     pi.style.cssText="position:absolute;left:0;right:0;top:0;padding:0 7%;will-change:transform;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;font-family:"+$("font").value+";color:"+$("color").value+";text-align:"+$("align").value+";font-weight:"+($("bold").checked?"700":"400")+";font-size:"+fs+"px;text-shadow:"+($("shadow").checked?"0 .05em .12em rgba(0,0,0,.6)":"none");
     const sp=h=>{const x=d.createElement("div");x.style.height=Math.round(h*H)+"px";pi.append(x)};sp(.35);
-    LECT.idx.forEach(i=>{const s=slides[i],b=d.createElement("div");b.dataset.i=i;b.style.margin="0 0 .8em";
+    LECT.idx.forEach((i,j)=>{const s=slides[i],b=d.createElement("div");b.dataset.i=i;b.style.margin="0 0 .8em";
+      if(s.sal){if(!j){const h=d.createElement("div");h.textContent="SALUTATIONS FRATERNELLES";h.style.cssText="font-weight:800;letter-spacing:.06em;margin-bottom:.2em";b.append(h);const r=d.createElement("div");r.style.cssText="width:22%;margin:0 auto .6em;border-top:3px solid currentColor;opacity:.8";b.append(r)}
+        s.sal.forEach(p=>{const x=d.createElement("div");x.style.cssText="font-weight:800;margin:.25em 0";x.textContent=fixTxt(p.n);if(p.w){const w=d.createElement("span");w.textContent=" ("+fixTxt(p.w)+")";w.style.cssText="font-weight:400;opacity:.9";x.append(w)}b.append(x)});pi.append(b);return}
       if(s.lab){const l=d.createElement("div");l.textContent=s.lab;l.style.cssText="font-size:.5em;font-weight:800;letter-spacing:.06em;opacity:.7;margin-bottom:.1em";b.append(l)}
       const t=d.createElement("div");t.textContent=fixTxt(s.t);b.append(t);pi.append(b)});sp(.7)}
   el._pi.style.transform="translateY("+(-LECT.pos*H)+"px)"}
@@ -1666,17 +1669,17 @@ $("fgo").onclick=()=>{waitSave();if(!okLose())return;run(()=>[{t:"Fin du culte",
 $("wgo").onclick=()=>{waitSave();if(!okLose())return;run(()=>[{t:"Écran d’attente",att:true,lab:"",part:1,parts:1,src:{id:"attente",title:"Écran d’attente",code:""}}],"⏳ Écran d’attente");LAST={kind:"att"};saveState()};
 function waitTarget(){const [h,m]=(WAIT.start||"10:00").split(":").map(Number),d=new Date();d.setHours(h||0,m||0,0,0);return d}
 /* ===== Salutations (4 personnes max par diapositive) ===== */
-function salSlides(list){const out=[],n=nPer("sal");for(let i=0;i<list.length;i+=n){const g=list.slice(i,i+n).map(p=>({n:[p.prenom,p.nom].filter(Boolean).join(" "),w:[p.ville,p.pays].filter(Boolean).join(", ")}));
+function salSlides(list){const out=[],n=nPer("sal");for(let i=0;i<list.length;i+=n){const g=list.slice(i,i+n).map(p=>({n:[p.ti,p.prenom,p.nom].filter(Boolean).join(" "),w:[p.ville,p.pays].filter(Boolean).join(", ")}));
   out.push({t:"Salutations de nos bien-aimés\n"+g.map(x=>x.n+(x.w?" — "+x.w:"")).join("\n"),sal:g,lab:"",src:{id:"sal",title:"Salutations",code:""}})}
   return out.map((s,i,a)=>({...s,part:i+1,parts:a.length}))}
 function renderSAL(){$("snb").textContent=SAL.length;const L=$("slist");L.innerHTML="";if(!SAL.length){L.append(el("p","hint","Aucune salutation pour l’instant."))}
-  SAL.forEach((p,i)=>{const d=el("div",""),t=el("div","vt");t.append(el("b","",[p.prenom,p.nom].filter(Boolean).join(" ")),el("small","",[p.ville,p.pays].filter(Boolean).join(", ")||"—"));
+  SAL.forEach((p,i)=>{const d=el("div",""),t=el("div","vt");t.append(el("b","",[p.ti,p.prenom,p.nom].filter(Boolean).join(" ")),el("small","",[p.ville,p.pays].filter(Boolean).join(", ")||"—"));
     const up=el("button","","▲");up.type="button";up.title="Monter";up.onclick=()=>{if(i){[SAL[i-1],SAL[i]]=[SAL[i],SAL[i-1]];saveState();renderSAL()}};
     const x=el("button","","✕");x.type="button";x.title="Retirer";x.onclick=()=>{SAL.splice(i,1);saveState();renderSAL()};d.append(t,up,x);L.append(d)})}
-$("sadd").onclick=()=>{const p={prenom:$("sp").value.trim(),nom:$("sn").value.trim().toUpperCase(),ville:$("sv").value.trim(),pays:$("spays").value.trim()};
+$("sadd").onclick=()=>{const p={ti:$("sti").value,prenom:$("sp").value.trim(),nom:$("sn").value.trim().toUpperCase(),ville:$("sv").value.trim(),pays:$("spays").value.trim()};
   if(!p.prenom&&!p.nom){msg("Indiquez au moins le prénom ou le nom.");$("sp").focus();return}if(!p.ville){msg("Indiquez la ville.");$("sv").focus();return}
   SAL.push(p);["sp","sn","sv","spays"].forEach(i=>$(i).value="");saveState();renderSAL();$("sp").focus();msg("🤝 Salutation ajoutée ("+SAL.length+").")};
-["sp","sn","sv","spays"].forEach(i=>$(i).addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();$("sadd").click()}}));
+["sti","sp","sn","sv","spays"].forEach(i=>$(i).addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();$("sadd").click()}}));
 $("sall").onclick=()=>{if(!SAL.length){msg("Ajoutez d’abord une salutation.");return}if(!okLose())return;run(()=>salSlides(SAL),"🤝 Salutations ("+SAL.length+")");LAST={kind:"sal"};saveState()};
 $("sclr").onclick=()=>{if(!SAL.length||!confirm("Vider la liste des salutations ?"))return;SAL=[];saveState();renderSAL()};
 /* ===== Mode clair / sombre ===== */

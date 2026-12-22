@@ -78,7 +78,10 @@ body.norib .ribbon{max-height:0;padding-top:0;padding-bottom:0;opacity:0;overflo
 #list div b{position:absolute;top:5px;left:7px;font:700 9.5px/1 "Plus Jakarta Sans",sans-serif;background:rgba(0,0,0,.45);padding:3px 6px;border-radius:6px;color:#fff;z-index:1}
 #list div:hover{transform:scale(1.02)}
 #list div.on{border-color:var(--c);box-shadow:0 0 0 3px rgba(34,211,238,.25),0 6px 16px rgba(0,0,0,.4)}
-#envoi[hidden],#prepinfo[hidden]{display:none}
+#envoi[hidden],#prepinfo[hidden],#lectbar[hidden]{display:none}
+.lectbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.4);border-radius:12px;padding:6px 10px;font-size:13px}.lectbar small{color:var(--mu);flex-basis:100%;text-align:center}
+#lect.on{background:#0e7490;border-color:#0e7490;color:#fff;font-weight:700}
+#rclect [hidden]{display:none}
 #list div.air::before{content:"● SALLE";position:absolute;top:5px;right:6px;z-index:2;font:800 9px/1 "Plus Jakarta Sans",sans-serif;background:#dc2626;color:#fff;padding:3px 6px;border-radius:6px}
 #list div.air{border-color:#dc2626}
 #prepa.on{background:#f59e0b;border-color:#f59e0b;color:#111;font-weight:700}
@@ -251,7 +254,7 @@ html[data-theme=light] #list div.on{box-shadow:0 0 0 3px rgba(14,116,144,.3)}
 #ge{min-height:18px;margin:12px 0 0;color:var(--err);font-size:13px}#ge.ok{color:#4ade80}
 .who{padding:0 16px 8px;font-size:12px;color:var(--mu);border-bottom:1px solid var(--bd)}.who:empty{display:none}
 body:not(.r-admin) .adm-only{display:none!important}
-body:not(.r-admin):not(.r-predicateur) .prg-only{display:none!important}
+body:not(.r-admin):not(.r-predicateur):not(.r-technique) .prg-only{display:none!important}
 body.r-admin .tech-only,body.r-predicateur .tech-only{display:none!important}
 .mb{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
 .mb .mh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.mb small{color:var(--mu)}
@@ -346,6 +349,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <div class="rcrow"><button id="rcb" type="button">⬛ Écran noir</button><input id="rcg" type="text" inputmode="numeric" placeholder="§ n°" autocomplete="off"><button id="rcgo" type="button">Aller</button></div>
 <div class="rcrow"><input id="rcs" type="text" placeholder="§ à lire : ex. 10-15" autocomplete="off"><button id="rcsok" type="button">🎯 Sélection</button><button id="rcsx" type="button">Tout</button></div>
 <div class="rcrow" id="rcfrow"><input id="rcf" type="text" placeholder="🔎 Une phrase entendue…" autocomplete="off" enterkeyhint="search"><button id="rcfok" type="button" style="flex:0 0 auto">Trouver</button></div>
+<div class="rcrow" id="rclect"><button id="rclt" type="button">📜 Lecture défilante</button><button id="rclp" type="button" hidden>⏸</button><button id="rclm" type="button" hidden>🐢 −</button><b id="rclv" hidden style="align-self:center;text-align:center"></b><button id="rclpl" type="button" hidden>🐇 +</button></div>
 <button id="rcpn" class="w" type="button">⏭ Brochure suivante de l’Écriture du jour</button>
 <p id="rcinfo" class="rcinfo" aria-live="polite"></p>
 <button id="rcsalle" class="w" type="button">📺 Afficher sur l’écran de la salle</button>
@@ -457,9 +461,10 @@ body.r-membre .nav .rc-top{display:none!important}
 <div class="pw"><div id="prev"></div></div>
 <div class="ctrl">
 <button id="pv" type="button">◀ Précédent</button><button id="bk" type="button">⬛ Écran noir <small>(B)</small></button><button id="nx" class="p" type="button">Suivant ▶</button><button id="fs" type="button">⛶ Plein écran <small>(F)</small></button>
-<button id="prepa" type="button" title="La salle garde la diapo actuelle pendant que vous changez ou modifiez les diapositives ici">🎬 Coulisses <small>(P)</small></button><button id="envoi" class="p" type="button" hidden title="Montrer à la salle la diapo affichée ici">📤 Montrer à la salle <small>(Entrée)</small></button>
+<button id="prepa" type="button" title="La salle garde la diapo actuelle pendant que vous changez ou modifiez les diapositives ici">🎬 Coulisses <small>(P)</small></button><button id="lect" type="button" title="Le texte de la brochure défile tout seul sur l’écran de la salle, comme un prompteur">📜 Lecture défilante <small>(L)</small></button><button id="envoi" class="p" type="button" hidden title="Montrer à la salle la diapo affichée ici">📤 Montrer à la salle <small>(Entrée)</small></button>
 </div>
 <p id="prepinfo" class="prepinfo" hidden></p>
+<div id="lectbar" class="lectbar" hidden><button id="lectp" type="button">⏸ Pause</button><button id="lectm" type="button" title="Plus lent">🐢 −</button><b>Vitesse <span id="lectv">3</span>/10</b><button id="lectpl" type="button" title="Plus rapide">🐇 +</button><button id="lectx" type="button">✕ Arrêter</button><small>Espace : pause · ↑ ↓ : vitesse · ← → : paragraphe</small></div>
 <div class="opbar" id="opbar"><div class="opn"><small>Suivante</small><span id="opnext">—</span></div><div class="opc"><b id="opclock">--:--</b><small id="opel"></small></div></div>
 <div class="lieubar" id="lieubar" hidden><b>📍 Lieu de la prédication</b><input id="lieu" type="text" placeholder="ex. Jeffersonville, Indiana, USA" maxlength="80"><button id="lieuok">Enregistrer</button></div>
 <details class="edit"><summary>✏️ Modifier le texte de la diapositive</summary><textarea id="ed" rows="3"></textarea></details>
@@ -572,7 +577,7 @@ body.r-membre .nav .rc-top{display:none!important}
 </div>
 <div class="dv" id="te" hidden>
 <p class="hint prg-only">Préparez à l’avance les brochures du culte et, pour chacune, les paragraphes que vous lirez. Ils sont visibles aussitôt sur le site, sans indication de qui les a ajoutés, et notés dans le calendrier.</p>
-<p class="hint tech-only">L’Écriture du jour se met à jour toute seule : il vous suffit de la projeter.</p>
+
 <p class="pfor" id="pfor"></p>
 <div class="prg-only"><h3>Pour le culte du</h3>
 <div class="row"><input id="pdate" type="date"><select id="pper" style="flex:0 0 110px"><option value="matin">Matin</option><option value="apresmidi">Après-midi</option><option value="soir">Soir</option></select></div>
@@ -627,6 +632,7 @@ const URLH=location.hash||"",RECOV=/type=recovery/.test(URLH),SITE=location.orig
 let ME=null;const ROLES={admin:"Administrateur",predicateur:"Prédicateur",technique:"Équipe technique",membre:"Membre"};
 function isMembre(){return !!(SB&&ME&&ME.role==="membre")}
 function canProg(){return !SB||!!(ME&&(ME.role==="admin"||ME.role==="predicateur"))}
+function canEcr(){return !SB||!!(ME&&(ME.role==="admin"||ME.role==="predicateur"||ME.role==="technique"))}
 function isAdmin(){return !SB||!!(ME&&ME.role==="admin")}
 function canClean(){return !SB||!!(ME&&(ME.role==="admin"||ME.role==="technique"))}
 const BGS=["linear-gradient(135deg,#4c1d95,#1e3a8a)","linear-gradient(135deg,#c2620f,#8f450a)","linear-gradient(135deg,#e0974d,#b4601a)","linear-gradient(135deg,#fff3e3,#f3cfa0)","linear-gradient(135deg,#1e3a8a,#0f172a)","linear-gradient(135deg,#065f46,#022c22)","linear-gradient(135deg,#4b5563,#1f2937)","#000000","#ffffff"];
@@ -930,35 +936,87 @@ function prepUI(){$("prepa").classList.toggle("on",PREPA);$("prepa").innerHTML=P
   if(PREPA){const same=FROZI===cur&&FROZ&&slides[cur]&&FROZ.t===slides[cur].t;i.textContent=same?"🎬 Coulisses : la salle voit cette diapo. Changez ou modifiez librement, la salle ne voit rien.":"🎬 Coulisses : la salle voit encore "+(FROZ&&FROZ.lab?FROZ.lab:FROZI>=0?"la diapo "+(FROZI+1):"l’ancienne diapo")+". Cliquez sur « 📤 Montrer à la salle » (ou Entrée) pour lui montrer celle-ci."}}
 function envoyer(){if(!slides.length)return;FROZ=Object.assign({},slides[cur]);FROZI=cur;show();try{rcState(true)}catch(e){}}
 function prepa(on){PREPA=!!on;if(PREPA){FROZ=Object.assign({},slides[cur]||{t:""});FROZI=slides.length?cur:-1;msg("🎬 Coulisses : la salle garde la diapo actuelle. Préparez ici, puis « 📤 Montrer à la salle ».")}else{FROZ=null;FROZI=-1;msg("📺 La salle suit de nouveau ce que vous affichez.")}show()}
+/* ===== Mode lecture : le texte de la brochure défile en continu (prompteur), vitesse réglable ici et sur la télécommande ===== */
+var LECT={on:false,paused:false,v:3,pos:0,key:"",idx:[],lt:0,raf:0};
+function lectTargets(){const a=[$("prev")];if(pw&&!pw.closed){const x=pw.document.getElementById("s");if(x)a.push(x)}if(SALLE)a.push($("sallein"));return a}
+function lectRef(){const t=lectTargets();return t[t.length-1]}
+function lectIdx(){const s=slides[cur];if(!s)return[];const id=sid(s),o=[];slides.forEach((x,i)=>{if(sid(x)===id&&!x.cover&&!x.att&&!x.fin&&!x.sal&&!x.vs&&String(x.t||"").trim())o.push(i)});return o}
+function lectBuild(el){const d=el.ownerDocument;if(!el._pr){const pr=d.createElement("div");pr.style.cssText="position:absolute;inset:0;overflow:hidden;z-index:3;pointer-events:none;display:none";const pi=d.createElement("div");pr.append(pi);el._pr=pr;el._pi=pi}
+  if(el._pr.parentNode!==el)el.append(el._pr);
+  if(!LECT.on||blank||!LECT.idx.length){el._pr.style.display="none";return}
+  el._pr.style.display="block";const H=el.clientHeight||1,fs=(+$("size").value||8)*H/100;
+  const k=LECT.key+"|"+H+"|"+[$("font").value,$("color").value,$("align").value,$("size").value,$("bold").checked,$("shadow").checked].join("|");
+  if(el._pk!==k){el._pk=k;const pi=el._pi;pi.textContent="";
+    pi.style.cssText="position:absolute;left:0;right:0;top:0;padding:0 7%;will-change:transform;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;font-family:"+$("font").value+";color:"+$("color").value+";text-align:"+$("align").value+";font-weight:"+($("bold").checked?"700":"400")+";font-size:"+fs+"px;text-shadow:"+($("shadow").checked?"0 .05em .12em rgba(0,0,0,.6)":"none");
+    const sp=h=>{const x=d.createElement("div");x.style.height=Math.round(h*H)+"px";pi.append(x)};sp(.35);
+    LECT.idx.forEach(i=>{const s=slides[i],b=d.createElement("div");b.dataset.i=i;b.style.margin="0 0 .8em";
+      if(s.lab){const l=d.createElement("div");l.textContent=s.lab;l.style.cssText="font-size:.5em;font-weight:800;letter-spacing:.06em;opacity:.7;margin-bottom:.1em";b.append(l)}
+      const t=d.createElement("div");t.textContent=fixTxt(s.t);b.append(t);pi.append(b)});sp(.7)}
+  el._pi.style.transform="translateY("+(-LECT.pos*H)+"px)"}
+function lectAll(){if(LECT.on){LECT.idx=lectIdx();LECT.key=(sid(slides[cur])||"")+":"+LECT.idx.map(i=>String(slides[i].t||"").length).join(",")}lectTargets().forEach(lectBuild);lectUI()}
+function lectTop(el,i){if(!el||!el._pi)return null;const H=el.clientHeight||1;for(const b of el._pi.children)if(b.dataset&&b.dataset.i!=null&&+b.dataset.i>=i)return b.offsetTop/H;return null}
+function lectUI(){const b=$("lect");if(!b)return;b.classList.toggle("on",LECT.on);b.innerHTML=LECT.on?"📜 Arrêter la lecture <small>(L)</small>":"📜 Lecture défilante <small>(L)</small>";
+  $("lectbar").hidden=!LECT.on;$("lectp").textContent=LECT.paused?"▶ Reprendre":"⏸ Pause";$("lectv").textContent=LECT.v}
+function lectStart(){if(!slides.length){msg("Ouvrez d’abord une prédication.");return}if(PREPA)prepa(false);
+  if(slides[cur]&&(slides[cur].cover||!lectIdx().includes(cur))){const n=lectIdx().find(i=>i>=cur);if(n!=null)cur=n}
+  LECT.on=true;LECT.paused=false;LECT.pos=0;blank=false;show();const t=lectTop(lectRef(),cur);LECT.pos=t==null?0:Math.max(0,t-.3);lectAll();LECT.lt=Date.now();lectSched();
+  msg("📜 Lecture défilante : Espace pour la pause, ↑ ↓ pour la vitesse, ← → pour changer de paragraphe.");rcState(true)}
+function lectStop(){LECT.on=false;LECT.paused=false;show();saveState();rcState(true)}
+function lectSpeed(d){LECT.v=Math.max(1,Math.min(10,LECT.v+d));lectUI();rcState(true)}
+function lectPause(){LECT.paused=!LECT.paused;LECT.lt=Date.now();lectUI();rcState(true)}
+function lectJump(i){i=Math.max(0,Math.min(slides.length-1,i));const L=lectIdx();if(!L.length)return;let n=L.find(x=>x>=i);if(n==null)n=L[L.length-1];
+  if(i<cur){const p=[...L].reverse().find(x=>x<=i);if(p!=null)n=p}
+  cur=n;show();const t=lectTop(lectRef(),n);if(t!=null)LECT.pos=Math.max(0,t-.3);lectAll();saveState();rcState(true)}
+function lectSched(){if(LECT.raf||!LECT.on)return;const w=(pw&&!pw.closed)?pw:window;LECT.raf=1;try{w.requestAnimationFrame(lectTick)}catch(e){LECT.raf=0}}
+function lectTick(){LECT.raf=0;if(!LECT.on)return;const now=Date.now(),dt=Math.min(.25,Math.max(0,(now-(LECT.lt||now))/1000));LECT.lt=now;
+  if(!LECT.paused&&!blank)LECT.pos+=dt*LECT.v*.012;
+  const ref=lectRef();if(ref&&ref._pi&&ref._pr&&ref._pr.style.display!=="none"){const H=ref.clientHeight||1,max=ref._pi.scrollHeight/H-.75;
+    if(LECT.pos>max){LECT.pos=Math.max(0,max);if(!LECT.paused){LECT.paused=true;lectUI();rcState(true);msg("📜 Fin du texte de la brochure.")}}
+    let k=-1;for(const b of ref._pi.children){if(b.dataset&&b.dataset.i!=null){if(b.offsetTop/H-LECT.pos<=.45)k=+b.dataset.i;else break}}
+    if(k>=0&&k!==cur){cur=k;[...$("list").children].forEach((c,i)=>c.classList.toggle("on",i===cur));$("cnt").textContent="("+(cur+1)+"/"+slides.length+")";try{opNext()}catch(e){}try{record()}catch(e){}rcState()}}
+  lectTargets().forEach(el=>{if(el._pi)el._pi.style.transform="translateY("+(-LECT.pos*(el.clientHeight||1))+"px)"});lectSched()}
+setInterval(()=>{if(LECT.on&&Date.now()-LECT.lt>150){LECT.raf=0;lectTick()}},100);   /* relais si l’animation est mise en veille (fenêtre réduite) */
 function show(){
   const empty=!slides.length;document.body.classList.toggle("empty",empty);if(empty)renderWelcome();else{autoFond();noteHist()}
   const sl=slides[cur]||{t:""};
-  paint($("prev"),sl);opNext();rcState();
+  paint($("prev"),LECT.on?{t:""}:sl);opNext();rcState();
   try{record()}catch(e){}
   const LS=$("list").style;LS.setProperty("--tbg",S.img?`url("${S.img}") center/cover`:S.bg);LS.setProperty("color",$("color").value);
-  if(pw&&!pw.closed){const s=pw.document.getElementById("s");if(s)paint(s,roomSlide())}
-  if(SALLE)paint($("sallein"),roomSlide());try{prepUI()}catch(e){}
+  if(pw&&!pw.closed){const s=pw.document.getElementById("s");if(s)paint(s,LECT.on?{t:""}:roomSlide())}
+  if(SALLE)paint($("sallein"),LECT.on?{t:""}:roomSlide());try{prepUI()}catch(e){}try{lectAll()}catch(e){}
   $("ed").value=slides[cur]?slides[cur].t:"";try{updRs()}catch(e){}
   {const sc=slides[cur],sr=sc&&sc.cover?slideSrc(sc):null,o=sr&&LIB.find(x=>x.id===sr.id);$("lieubar").hidden=!o;if(o&&document.activeElement!==$("lieu")){$("lieu").value=o.lieu||tidy(o.pages,o.title).lieu||"";$("lieu").dataset.id=o.id}}$("cnt").textContent=slides.length?`(${cur+1}/${slides.length})`:"";
   [...$("list").children].forEach((c,i)=>{c.classList.toggle("on",i===cur);c.classList.toggle("air",PREPA&&i===FROZI)});
   if(SEL&&slides.length){const s=slides[cur],nx=slides[cur+1];if(s&&sid(s)===SEL.id&&!s.cover&&(!nx||sid(nx)!==SEL.id||nx.cover))msg("🎯 Fin des paragraphes demandés (§ "+SEL.txt+"). Cliquez sur « Tout » pour retrouver toute la brochure.")}
   const on=$("list").children[cur];if(on)on.scrollIntoView({block:"nearest"});
 }
-function go(i){if(!slides.length)return;cur=Math.min(slides.length-1,Math.max(0,i));blank=false;show();saveState()}
+function go(i){if(!slides.length)return;if(LECT.on){lectJump(i);return}cur=Math.min(slides.length-1,Math.max(0,i));blank=false;show();saveState()}
 /* ===== Télécommande : canal temps réel propre à chaque utilisateur ===== */
 let RC="",RCH=null,RCT=null,RCLAST=0,RCOPEN=false;
 function rcToken(){if(!RC){RC=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"");saveState()}return RC}
-function rcStart(){if(!SB||!ME||RCH||isMembre()||typeof SB.channel!=="function")return;try{
-  RCH=SB.channel("rc-"+rcToken(),{config:{broadcast:{self:false}}});
-  RCH.on("broadcast",{event:"cmd"},m=>{if(RCOPEN)return;const a=(m.payload||{});
+/* Compte pilote (pasteur) : sa télécommande pilote l’ordinateur qui projette, quel que soit le compte connecté dessus.
+   Canal commun « rc-p-<clé> » (clé lue dans Supabase, réservée à l’équipe) ; seuls les ordinateurs qui projettent y répondent. */
+var PIL={cle:"",pilote:false,ok:false},RCP=null,RCGATED=false;
+async function pilotInit(){if(!SB||!ME||PIL.ok)return;PIL.ok=true;try{const r=await SB.rpc("pilote_info");const d=r&&!r.error&&r.data;
+  if(d&&d.cle){PIL={cle:String(d.cle),pilote:!!d.pilote,ok:true};document.body.classList.toggle("pilote",PIL.pilote);rcStop();rcStart()}}catch(e){}}
+function rcChan(n){return SB.channel(n,{config:{broadcast:{self:false}}})}
+function rcStart(){if(!SB||!ME||RCH||isMembre()||typeof SB.channel!=="function")return;if(!PIL.ok)pilotInit();try{
+  if(PIL.pilote&&PIL.cle){RCGATED=true;RCH=rcBind(rcChan("rc-p-"+PIL.cle),true)}
+  else{RCGATED=false;RCH=rcBind(rcChan("rc-"+rcToken()),false);if(PIL.cle&&!RCP)RCP=rcBind(rcChan("rc-p-"+PIL.cle),true)}
+  }catch(e){RCH=null}}
+function rcBind(ch,gated){
+  ch.on("broadcast",{event:"cmd"},m=>{if(RCOPEN)return;if(gated&&!projecting())return;const a=(m.payload||{});
       if(rcCmd(a))return;if(!slides.length)return;if(a.a==="next")go(cur+1);else if(a.a==="prev")go(cur-1);else if(a.a==="blank"){blank=!blank;show()}else if(a.a==="go")goPar(+a.n);
       if(PREPA&&/^(next|prev|go)$/.test(a.a))envoyer();
       else if(a.a==="sel")setSel(a.txt||"");rcState(true)})
-    .on("broadcast",{event:"hello"},()=>{if(!RCOPEN)rcState(true)})
+    .on("broadcast",{event:"hello"},()=>{if(!RCOPEN&&(!gated||projecting()))rcState(true)})
     .on("broadcast",{event:"etat"},m=>{if(RCOPEN)rcShow(m.payload||{})});
-  RCH.subscribe()}catch(e){RCH=null}}
+  ch.subscribe();return ch}
 /* commandes « choisir ce qu’on projette », exécutées sur l’ordinateur du projecteur */
 function rcCmd(a){const done=()=>{setTimeout(()=>rcState(true),50);return true};
+  if(a.a==="lect"){LECT.on?lectStop():lectStart();return done()}
+  if(a.a==="lpause"){if(LECT.on)lectPause();return done()}
+  if(a.a==="lv"){if(LECT.on)lectSpeed(+a.n||0);return done()}
   if(a.a==="open"){const o=LIB.find(x=>x.id===a.id);if(!o){msg("Brochure introuvable sur cet ordinateur.");rcInfo("⚠️ Cette brochure n’est pas dans la bibliothèque de l’ordinateur.");return done()}if(dirty)saveEdits();openS(o);if(a.par)setSel(a.par);
     rcInfo(projecting()?"▶ « "+o.title+" » est projetée"+(a.par?" (§ "+a.par+")":"")+".":"📖 « "+o.title+" » est ouverte. Touchez « 📺 Afficher sur l’écran de la salle » pour la projeter.");return done()}
   if(a.a==="prog"){const it=PROG.find(x=>x.id===a.id);if(!it)return true;if(dirty)saveEdits();LAST={kind:"item",id:it.id};run(()=>itemSlides(it),it.title);saveState();return done()}
@@ -979,14 +1037,16 @@ const nzTxt=t=>norm(fixTxt(t)).replace(/\u00ad/g,"").replace(/[^a-z0-9]+/g," ").
 function findTxt(q){const n=nzTxt(q);if(n.length<3){rcInfo("Tapez au moins quelques lettres.");return false}if(!slides.length){rcInfo("Aucune brochure ouverte.");return false}
   const N=slides.length;for(let k=1;k<=N;k++){const i=(cur+k)%N;if(nzTxt(slides[i].t).includes(n)){go(i);const s=slides[i];rcInfo("🔎 Trouvé : "+(s.lab?String(s.lab):"diapo "+(i+1))+(k===N?" (diapo actuelle)":""));return true}}
   rcInfo("🔎 « "+q.slice(0,40)+" » introuvable dans cette brochure.");return false}
-function rcStop(){try{RCH&&RCH.unsubscribe()}catch(e){}RCH=null}
-function rcState(force){if(!RCH||RCOPEN)return;clearTimeout(RCT);RCT=setTimeout(()=>{const s=slides[cur];
-  try{RCH.send({type:"broadcast",event:"etat",payload:{n:slides.length,i:cur,lab:s?(s.cover?"Diapo de titre":s.att?"Écran d’attente":s.fin?"Écran de fin du culte":s.sal?"Salutations":s.vs?"Écritures lues":s.lab?s.lab+(s.parts>1?" · "+s.part+"/"+s.parts:""):"Diapo "+(cur+1)):"",
+function rcStop(){try{RCH&&RCH.unsubscribe()}catch(e){}RCH=null;try{RCP&&RCP.unsubscribe()}catch(e){}RCP=null}
+function rcState(force){if((!RCH&&!RCP)||RCOPEN)return;clearTimeout(RCT);RCT=setTimeout(()=>{const s=slides[cur];
+  try{const P={lect:LECT.on?{p:LECT.paused,v:LECT.v}:null,n:slides.length,i:cur,lab:s?(s.cover?"Diapo de titre":s.att?"Écran d’attente":s.fin?"Écran de fin du culte":s.sal?"Salutations":s.vs?"Écritures lues":s.lab?s.lab+(s.parts>1?" · "+s.part+"/"+s.parts:""):"Diapo "+(cur+1)):"",
     t:s?fixTxt(s.t).slice(0,600):"",nx:excerpt(slides[cur+1],120),title:(s&&slideSrc(s)&&slideSrc(s).title)||curTitle||"",blank,proj:projecting(),salle:SALLE,
-    pj:typeof PJSTART==="number"?PJSTART:0,info:RCINFO,pg:PROG.length?{i:progIdx(),n:PROG.length}:null}})}catch(e){}},force?0:120)}
+    pj:typeof PJSTART==="number"?PJSTART:0,info:RCINFO,pg:PROG.length?{i:progIdx(),n:PROG.length}:null};
+    if(RCH&&(!RCGATED||projecting()))RCH.send({type:"broadcast",event:"etat",payload:P});if(RCP&&projecting())RCP.send({type:"broadcast",event:"etat",payload:P})}catch(e){}},force?0:120)}
 setInterval(()=>{if(slides.length&&!RCOPEN)rcState(true)},6000);
 function rcShow(p){RCLAST=Date.now();$("rcst").textContent="✓ Ordinateur connecté"+(p.proj?" · projection ouverte":" · projection fermée")+(p.blank?" · ÉCRAN NOIR":"");$("rcst").className="ok";
   $("rclab").textContent=(p.title?p.title+" — ":"")+(p.lab||"")+(p.n?"  ("+(p.i+1)+"/"+p.n+")":"");$("rctxt").textContent=p.n?(p.t||""):"Aucune diapositive ouverte sur l’ordinateur.";$("rcnx").textContent=p.nx||"—";$("rcb").textContent=p.blank?"☀️ Rallumer":"⬛ Écran noir";
+  {const L=p.lect;$("rclt").textContent=L?"⏹ Arrêter la lecture":"📜 Lecture défilante";["rclp","rclm","rclv","rclpl"].forEach(i=>$(i).hidden=!L);if(L){$("rclp").textContent=L.p?"▶":"⏸";$("rclv").textContent="Vitesse "+L.v}}
   RCPJ=p.proj&&p.pj?p.pj:0;RCSALLE=!!p.salle;$("rcsalle").classList.toggle("on",RCSALLE);$("rcsalle").textContent=RCSALLE?"📺 Écran de la salle : ALLUMÉ (toucher pour l’éteindre)":"📺 Afficher sur l’écran de la salle";$("rcinfo").textContent=p.info||"";
   const pg=p.pg;$("rcpn").hidden=!pg;if(pg)$("rcpn").textContent=pg.i+1<pg.n?"⏭ Brochure suivante de l’Écriture du jour ("+(pg.i+2)+"/"+pg.n+")":"✓ Dernière brochure de l’Écriture du jour";rcClock()}
 let RCPJ=0,RCWL=null,RCSALLE=false;
@@ -1002,7 +1062,7 @@ const rcBuzz=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
   z.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){rcBuzz();rcSend(dx<0?"next":"prev")}},{passive:true})}
 function rcSend(a,n,x){if(!RCH){msg("Télécommande indisponible (connexion).");return}try{RCH.send({type:"broadcast",event:"cmd",payload:Object.assign({a,n},x||{})})}catch(e){}}
 function rcOpen(){rcStart();RCOPEN=true;rcWake(true);rcClock();menu(false);$("remote").hidden=false;$("rcst").textContent="Recherche de l’ordinateur…";$("rcst").className="";try{RCH&&RCH.send({type:"broadcast",event:"hello",payload:{}})}catch(e){}
-  setTimeout(()=>{if(RCOPEN&&Date.now()-RCLAST>4000){$("rcst").textContent=!navigator.onLine?"📴 Ce téléphone n’a pas Internet : la télécommande a besoin d’Internet (Wi-Fi ou 4G) sur le téléphone ET sur l’ordinateur.":"Aucun ordinateur trouvé : vérifiez qu’il est connecté à Internet et ouvert avec le même compte.";$("rcst").className=""}},4500)}
+  setTimeout(()=>{if(RCOPEN&&Date.now()-RCLAST>4000){$("rcst").textContent=!navigator.onLine?"📴 Ce téléphone n’a pas Internet : la télécommande a besoin d’Internet (Wi-Fi ou 4G) sur le téléphone ET sur l’ordinateur.":(PIL.pilote?"Aucun ordinateur en projection trouvé : sur l’ordinateur, la fenêtre de projection (ou l’écran de salle) doit être ouverte.":"Aucun ordinateur trouvé : vérifiez qu’il est connecté à Internet et ouvert avec le même compte.");$("rcst").className=""}},4500)}
 function rcProgList(){const L=$("rcprog");L.innerHTML="";if(!PROG.length){L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"L’Écriture du jour est vide."}));return}
   if(PCULTE)L.append(Object.assign(document.createElement("p"),{className:"hint",textContent:"📅 Culte du "+culteLabel(PCULTE)}));
   PROG.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="rci";const o=LIB.find(x=>x.id===it.libId);b.textContent="▶ "+(it.kind==="lib"?"📖 ":"📜 ")+it.title;
@@ -1024,7 +1084,8 @@ $("rcpall").onclick=()=>{rcSend("progall");rcPickClose()};let RCQT=null;$("rcq")
 document.querySelectorAll("#rcp2 [data-cmd]").forEach(b=>b.onclick=()=>{rcSend(b.dataset.cmd);rcPickClose()});
 $("rcsok").onclick=()=>{const v=$("rcs").value.replace(/§/g,"").trim();if(v)rcSend("sel",0,{txt:v})};$("rcsx").onclick=()=>{$("rcs").value="";rcSend("sel",0,{txt:""})};$("rcs").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")$("rcsok").click()});
 $("rcopen").onclick=rcOpen;$("rcopen2").onclick=rcOpen;$("rcx").onclick=()=>{RCOPEN=false;rcWake(false);$("remote").hidden=true};
-$("rcn").onclick=()=>{rcBuzz();rcSend("next")};$("rcp").onclick=()=>{rcBuzz();rcSend("prev")};
+$("rcn").onclick=()=>{rcBuzz();rcSend("next")};
+$("rclt").onclick=()=>{rcBuzz();rcSend("lect")};$("rclp").onclick=()=>{rcBuzz();rcSend("lpause")};$("rclm").onclick=()=>{rcBuzz();rcSend("lv",-1)};$("rclpl").onclick=()=>{rcBuzz();rcSend("lv",1)};$("rcp").onclick=()=>{rcBuzz();rcSend("prev")};
 $("rcpn").onclick=()=>{rcBuzz();rcSend("prognext")};
 $("rcsalle").onclick=()=>{rcBuzz();rcSend("salle",0,{on:!RCSALLE});$("rcinfo").textContent=RCSALLE?"Extinction de l’écran de la salle…":"Allumage de l’écran de la salle…"};
 $("rcfok").onclick=()=>{const v=$("rcf").value.trim();if(v){rcSend("find",0,{txt:v});$("rcinfo").textContent="🔎 Recherche…"}};$("rcf").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();$("rcfok").click()}});$("rcb").onclick=()=>rcSend("blank");
@@ -1037,7 +1098,7 @@ function hms(ms){const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=
 setInterval(()=>{const d=new Date();$("opclock").textContent=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   const on=projecting();if(on&&!PJSTART)PJSTART=Date.now();if(!on)PJSTART=0;$("opel").textContent=on?"⏱ "+hms(Date.now()-PJSTART)+" de projection":"projection fermée";
   const s=roomSlide();if(s&&(s.att||s.fin)||(slides[cur]&&(slides[cur].att||slides[cur].fin)))repaint()},1000);
-function repaint(){const sl=slides[cur]||{t:""};paint($("prev"),sl);if(pw&&!pw.closed){const x=pw.document.getElementById("s");if(x)paint(x,roomSlide())}if(SALLE)paint($("sallein"),roomSlide())}
+function repaint(){if(LECT.on){show();return}const sl=slides[cur]||{t:""};paint($("prev"),sl);if(pw&&!pw.closed){const x=pw.document.getElementById("s");if(x)paint(x,roomSlide())}if(SALLE)paint($("sallein"),roomSlide())}
 /* ===== Écran de salle (v9) : la fenêtre de l’appli devient l’écran du projecteur, pilotée par la télécommande ===== */
 var SALLE=false;
 function salle(on,geste){SALLE=!!on;try{localStorage.setItem("acc-salle",SALLE?"1":"")}catch(e){}
@@ -1063,7 +1124,14 @@ function key(e){
   if(/^[0-9]$/.test(e.key)&&slides.length){e.preventDefault();GOBUF=(GOBUF+e.key).replace(/^0+/,"").slice(-4);gobufUI();return}
   if(GOBUF&&e.key==="Enter"){e.preventDefault();const n=+GOBUF;GOBUF="";gobufUI();goPar(n);return}
   if(PREPA&&e.key==="Enter"&&doc===document&&!(tg&&tg.matches&&tg.matches("button,a"))){e.preventDefault();envoyer();return}
-  if((e.key==="p"||e.key==="P")&&doc===document){e.preventDefault();prepa(!PREPA);return}
+  if((e.key==="p"||e.key==="P")&&doc===document){e.preventDefault();if(!LECT.on)prepa(!PREPA);return}
+  if(e.key==="l"||e.key==="L"){e.preventDefault();LECT.on?lectStop():lectStart();return}
+  if(LECT.on){if(e.key===" "){e.preventDefault();lectPause();return}
+    if(["ArrowDown","PageDown","+"].includes(e.key)){e.preventDefault();lectSpeed(1);return}
+    if(["ArrowUp","PageUp","-"].includes(e.key)){e.preventDefault();lectSpeed(-1);return}
+    if(e.key==="ArrowRight"){e.preventDefault();lectJump(cur+1);return}
+    if(e.key==="ArrowLeft"){e.preventDefault();lectJump(cur-1);return}
+    if(e.key==="Escape"&&doc===document&&!document.fullscreenElement){e.preventDefault();lectStop();return}}
   if(GOBUF&&e.key==="Backspace"){e.preventDefault();GOBUF=GOBUF.slice(0,-1);gobufUI();return}
   if(GOBUF&&e.key==="Escape"){e.preventDefault();GOBUF="";gobufUI();return}
   if((e.key==="m"||e.key==="M")&&doc===document){e.preventDefault();menu(true);return}
@@ -1205,7 +1273,8 @@ async function loadFonds(){
   renderFonds();if(S.ref&&S.ref.startsWith("i:")&&!S.img)useRef(S.ref,false)}
 $("nx").onclick=()=>go(cur+1);$("pv").onclick=()=>go(cur-1);
 $("bk").onclick=()=>{blank=!blank;show()};
-$("prepa").onclick=()=>prepa(!PREPA);$("envoi").onclick=envoyer;
+$("prepa").onclick=()=>{if(!LECT.on)prepa(!PREPA)};$("envoi").onclick=envoyer;
+$("lect").onclick=()=>LECT.on?lectStop():lectStart();$("lectp").onclick=lectPause;$("lectm").onclick=()=>lectSpeed(-1);$("lectpl").onclick=()=>lectSpeed(1);$("lectx").onclick=lectStop;
 $("fs").onclick=()=>fsToggle($("prev"));
 document.addEventListener("fullscreenchange",show);
 addEventListener("resize",show);
@@ -1251,7 +1320,7 @@ function suggest(){const raw=$("q").value.trim(),Rr=$("res");Rr.innerHTML="";SGI
         d.onclick=()=>{$("q").value="";Rr.innerHTML="";openS(o);const i=slides.findIndex(x=>x.lab===p.lab);if(i>=0)go(i)};Rr.append(d)})}}
   hits.forEach(({o},i)=>{const d=document.createElement("div");d.className="sg";d.setAttribute("role","option");const b=document.createElement("b");b.append(hl(o.title,tk));
     const sm=document.createElement("small");const dt=sermonDate(o.code);sm.append(hl(o.code||"",tk));if(dt)sm.append(" · "+dt);d.append(b,sm);
-    if(canProg()){const a=document.createElement("button");a.type="button";a.className="sga";a.textContent="📜➕ Écriture";a.title="Ajouter à l’Écriture du jour (toute la brochure ; ✏️ ensuite pour choisir les paragraphes)";
+    if(canEcr()){const a=document.createElement("button");a.type="button";a.className="sga";a.textContent="📜➕ Écriture";a.title="Ajouter à l’Écriture du jour (toute la brochure ; ✏️ ensuite pour choisir les paragraphes)";
       a.onclick=e=>{e.stopPropagation();addProg(o,"")};d.append(a)}
     d.onmouseenter=()=>{SGI=i;sgMark()};d.onclick=()=>{$("q").value="";Rr.innerHTML="";openS(o)};Rr.append(d)})}
 /* ===== Recherche dans le texte des brochures ===== */
@@ -1383,7 +1452,7 @@ function itemSlides(it){
 }
 function run(f,name){rb=f;CURSRC=null;cur=0;blank=false;if(!restoring){menu(false);SEL=null}cut();$("info").textContent=name+" — "+slides.length+" diapositives"}
 let PCULTE="",PROGAT="";
-function saveProg(){const at=new Date().toISOString();PROGAT=at;dbOp(st=>st.put({id:"__prog__",items:PROG,culte:PCULTE,at}));renderProg();if(!canProg())return;
+function saveProg(){const at=new Date().toISOString();PROGAT=at;dbOp(st=>st.put({id:"__prog__",items:PROG,culte:PCULTE,at}));renderProg();if(!canEcr())return;
   cloud(()=>SB.from("programme").upsert({id:1,items:PROG,culte:PCULTE||null,updated_at:at}),"l’Écriture du jour");
   if(PCULTE)cloud(()=>SB.from("cultes").upsert({id:PCULTE,jour:PCULTE.slice(0,10),periode:PCULTE.slice(11),programme:PROG.map(i=>({kind:i.kind,title:i.title,par:i.par||"",code:(LIB.find(o=>o.id===i.libId)||{}).code||""}))},{onConflict:"id"}),"le calendrier")}
 function culteLabel(id){if(!id)return"";const d=new Date(id.slice(0,10)+"T12:00:00");return isNaN(d)?id:d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" ("+id.slice(11)+")"}
@@ -1397,7 +1466,7 @@ async function pollProg(force){if(!SB||!ME||document.body.classList.contains("lo
     const it=r.data.items||[],c=r.data.culte||"";if(r.data.updated_at===PROGAT&&!force)return;
     const changed=JSON.stringify(it)!==JSON.stringify(PROG)||c!==PCULTE;PROGAT=r.data.updated_at;if(!changed)return;
     PROG=it;PCULTE=c;dbOp(st=>st.put({id:"__prog__",items:PROG,culte:PCULTE,at:PROGAT}));renderProg();
-    if(!force&&!canProg())msg("📜 L’Écriture du jour vient d’être mise à jour ("+PROG.length+" élément"+(PROG.length>1?"s":"")+"). Ouvrez le menu ☰ › 📜 Écriture du jour.");
+    if(!force&&!canEcr())msg("📜 L’Écriture du jour vient d’être mise à jour ("+PROG.length+" élément"+(PROG.length>1?"s":"")+"). Ouvrez le menu ☰ › 📜 Écriture du jour.");
     if(rb&&LAST&&(LAST.kind==="prog"||LAST.kind==="item")&&!projecting()){const k=cur;cut();cur=Math.min(k,Math.max(0,slides.length-1));show()}
   }catch(e){}}
 setInterval(pollProg,15000);
@@ -1409,7 +1478,7 @@ async function pollLib(){if(!SB||!ME||document.body.classList.contains("locked")
     const cur0=CURSRC&&CURSRC.id;if(cur0&&gone.some(o=>o.id===cur0)&&!projecting())closeWork();if(!slides.length)show()}catch(e){}}
 setInterval(pollLib,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollProg()});
 function renderProg(){
-  const P=$("prog");P.innerHTML="";$("pc").textContent=PROG.length;progHead();const ed=canProg();
+  const P=$("prog");P.innerHTML="";$("pc").textContent=PROG.length;progHead();const ed=canEcr();
   if(!PROG.length)P.append(Object.assign(document.createElement("p"),{className:"hint",textContent:ed?"Aucune brochure pour l’instant : ajoutez-en une ci-dessus.":"Rien n’a encore été préparé."}));
   const bt=(txt,fn,ti)=>{const b=document.createElement("button");b.textContent=txt;b.title=ti;b.onclick=e=>{e.stopPropagation();fn()};return b};
   PROG.forEach((it,i)=>{
@@ -1440,7 +1509,7 @@ function checkPar(o,txt){txt=String(txt||"").replace(/§/g,"").replace(/\s+/g," 
   if(!z.size)return{err:"Paragraphes non reconnus. Exemple : 10-15, 22"};const nums=new Set(libSlides(o).map(pnum).filter(n=>n!==null));
   const miss=[...z].filter(n=>!nums.has(n));if(miss.length===z.size)return{err:"Aucun de ces paragraphes n’existe dans « "+o.title+" »."};
   return{par:txt,warn:miss.length?"⚠️ Paragraphes absents de la brochure, ignorés : "+parSummary(miss.map(n=>"§ "+n))+".":""}}
-function addProg(o,par){if(!canProg())return false;const c=checkPar(o,par);if(c.err){msg("⚠️ "+c.err);return false}
+function addProg(o,par){if(!canEcr())return false;const c=checkPar(o,par);if(c.err){msg("⚠️ "+c.err);return false}
   const it={id:"p"+Date.now(),kind:"lib",title:o.title,libId:o.id};if(c.par)it.par=c.par;PROG.push(it);saveProg();
   msg("📜 « "+o.title+" »"+(c.par?" — § "+c.par:" (toute la brochure)")+" ajouté à l’Écriture du jour"+(PCULTE?" du "+culteLabel(PCULTE):"")+"."+(c.warn?" "+c.warn:"")+(c.par?"":" Bouton ✏️ dans l’Écriture du jour pour choisir les paragraphes."));return true}
 $("pla").onclick=()=>{const o=LIB.find(x=>x.id===$("psel").value);if(!LIB.length){msg("La bibliothèque est vide : chargez d’abord un fichier.");return}
@@ -1670,7 +1739,7 @@ function renderHist(){const box=$("hist");box.innerHTML="";const lim=Date.now()-
 function E(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function renderWelcome(){const w=$("welcome");if(!w)return;w.innerHTML="";const c=E("div","wel");const lg=E("img");lg.src=ACCLOGO;lg.alt="";c.append(lg);
   c.append(E("h2","","Bienvenue"+(ME&&ME.prenom?", "+ME.prenom:"")+" !"));
-  c.append(E("p","","ACC SermonCast est conçu pour faciliter votre travail au service de l’Assemblée Chrétienne de Chartres : projeter les prédications de frère William Marrion Branham, "+(canProg()?"préparer":"suivre")+" l’Écriture du jour et garder la trace de chaque culte."));
+  c.append(E("p","","ACC SermonCast est conçu pour faciliter votre travail au service de l’Assemblée Chrétienne de Chartres : projeter les prédications de frère William Marrion Branham, "+(canEcr()?"préparer":"suivre")+" l’Écriture du jour et garder la trace de chaque culte."));
   if(isMembre()){c.append(E("p","","Consultez le calendrier des cultes : brochures, paragraphes et versets lus, et téléchargez leur résumé en PDF."));const bb=E("div","wb"),k=E("button","p","📅 Ouvrir le calendrier");k.type="button";k.onclick=()=>{tab("tk");menu(true)};bb.append(k);c.append(bb);
     const v=E("blockquote");v.id="wv";v.append(E("span","wvt"),E("cite"),E("div","wvd"));VERSETS.forEach((_,i)=>{const x=E("button");x.type="button";x.onclick=()=>{VI=i;showVerse(true)};v.querySelector(".wvd").append(x)});c.append(v,E("p","bless","Que le Seigneur vous bénisse !"));w.append(c);showVerse(false);return}
   c.append(E("p","","Pour commencer, choisissez une prédication à projeter dans l’onglet « 📖 Prédications » du menu ☰ : ouvrez-la depuis la bibliothèque, ou tapez son titre ou son code dans la barre de recherche."));
@@ -1746,7 +1815,7 @@ $("bkdl").onclick=async()=>{if(!SB||!isAdmin())return;const b=$("bkdl"),o=b.text
 function setMe(p){ME=p;document.body.classList.remove("r-admin","r-predicateur","r-technique");if(p)document.body.classList.add("r-"+p.role);
   $("who").textContent=p&&SB?"👤 "+([p.prenom,p.nom].join(" ").trim()||p.email||"")+" · "+(ROLES[p.role]||""):""}
 function lock(){document.body.classList.add("locked");document.body.classList.remove("live");try{if(pw&&!pw.closed)pw.close()}catch(e){}
-  rcStop();RC="";setMe(null);LIB=[];PROG=[];PCULTE="";HIST=[];VS=[];SAL=[];FB={};FONDS=[];pages=[];slides=[];rb=null;LAST=null;SEL=null;FULL=null;CURSRC=null;selUI();curTitle="";dirty=false;renderLib();renderProg();renderFonds();list();show();gview("gin");setTimeout(()=>$("gem").focus(),50)}
+  rcStop();RC="";PIL={cle:"",pilote:false,ok:false};document.body.classList.remove("pilote");setMe(null);LIB=[];PROG=[];PCULTE="";HIST=[];VS=[];SAL=[];FB={};FONDS=[];pages=[];slides=[];rb=null;LAST=null;SEL=null;FULL=null;CURSRC=null;selUI();curTitle="";dirty=false;renderLib();renderProg();renderFonds();list();show();gview("gin");setTimeout(()=>$("gem").focus(),50)}
 async function enter(){document.body.classList.remove("locked");await loadAll();try{if(localStorage.getItem("acc-salle")==="1"||/[?&]salle\b/.test(location.search))salle(true,false)}catch(e){}checkLive();if(isAdmin()&&SB)loadMembres()}
 /* ===== Direct YouTube : vérifié toutes les minutes via la fonction Supabase « live-status » ===== */
 const YT="https://www.youtube.com/@assembleechretiennedechartres";
@@ -1860,7 +1929,7 @@ function culteCard(c){const card=el("div","cc");const h=el("div","cch");const hb
     const o=LIB.find(x=>x.id===id),bs=el("div","clb");
     if(o){const rp=el("button","p","↻ Reprendre");rp.type="button";rp.title="Ouvrir après le dernier paragraphe lu ("+last.paragraphe+")";
       rp.onclick=()=>{if(!okLose())return;openS(o);let i=-1;slides.forEach((s,j)=>{const lb=s.lab?String(s.lab).replace(/^§\s*/,"§ "):"";if(lb===last.paragraphe)i=j});if(i<0)i=Math.min(last.ordre,slides.length-1);go(Math.min(i+1,slides.length-1))};
-      const ap=el("button","","➕ Programme");ap.type="button";ap.onclick=()=>addProg(o,"");bs.append(rp);if(canProg())bs.append(ap)}
+      const ap=el("button","","➕ Programme");ap.type="button";ap.onclick=()=>addProg(o,"");bs.append(rp);if(canEcr())bs.append(ap)}
     else bs.append(el("span","hint","Absente de la bibliothèque"));
     if(canClean()&&SB){const x=el("button","danger","✕ Retirer");x.type="button";x.title="Retirer cette brochure du calendrier (erreur)";x.onclick=()=>delLect(c,id,v.t);bs.append(x)}
     it.append(bs);card.append(it)});

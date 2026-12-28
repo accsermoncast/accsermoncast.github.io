@@ -658,7 +658,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.innerHTML=""}}</script>
 <script>
 /* ===== VERSION DE L’APPLI : à changer ici seulement, à chaque nouvelle version ===== */
-const APP_VERSION="Version 1.0.0 · 28/12/2026";
+const APP_VERSION="Version 1.0.0 · 28/12/2026 (b)";
 /* ===== CONFIGURATION (à remplir après la création du projet Supabase) ===== */
 const CONFIG={
   SUPABASE_URL:"https://ncpndcqndabyykoyuzuj.supabase.co",
@@ -775,7 +775,7 @@ function paint(el,sl){
   {const z=el._bt;z.innerHTML="";z.style.cssText="position:absolute;left:4%;right:4%;bottom:"+Math.round(H0*.045)+"px;z-index:2;pointer-events:none;display:"+(bt?"flex":"none")+";align-items:center;justify-content:center;gap:"+Math.round(H0*.018)+"px";
    if(bt){const c=d.createElement("div");c.style.cssText="flex:0 0 auto;width:"+Math.round(H0*.075)+"px;height:"+Math.round(H0*.075)+"px;border-radius:50%;background:#e11d2a;box-shadow:0 "+Math.round(H0*.004)+"px "+Math.round(H0*.015)+"px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center";
      c.innerHTML='<svg viewBox="0 0 24 24" width="62%" height="62%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z"/></svg>';   /* livre ouvert */
-     const x=d.createElement("div");x.textContent=fixTxt(bt).toUpperCase();x.style.cssText="min-width:0;font:600 "+Math.round(H0*.06)+"px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.01em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 "+Math.round(H0*.003)+"px "+Math.round(H0*.014)+"px rgba(0,0,0,.7)";z.append(c,x)}}
+     const x=d.createElement("div");x.textContent=sl.bibRef?fixTxt(bt):fixTxt(bt).toUpperCase();x.style.cssText="min-width:0;font:600 "+Math.round(H0*.06)+"px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.01em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 "+Math.round(H0*.003)+"px "+Math.round(H0*.014)+"px rgba(0,0,0,.7)";z.append(c,x)}}
   lb.style.cssText="position:absolute;top:"+Math.round(H0*.03)+"px;left:3cqw;max-width:calc(100% - "+(lg?Math.round(H0*.30):Math.round(H0*.06))+"px);z-index:2;display:"+(lt||ti?"flex":"none")+";flex-direction:row;align-items:center;gap:1.2cqh";
   if(lt){const b=d.createElement("div");b.textContent=lt;b.style.cssText="flex:0 0 auto;font:700 3.4cqh system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.5);padding:.7cqh 1.8cqh;border-radius:2cqh";lb.append(b)}
   if(ti){const a=d.createElement("div");a.textContent=ti;a.style.cssText="min-width:0;flex:0 1 auto;font:700 "+Math.round(H0*.058)+"px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.03em;color:#fff;white-space:nowrap;text-shadow:0 .3cqh 1.2cqh rgba(0,0,0,.75)";lb.append(a)}
@@ -978,7 +978,8 @@ function list(){
 }
 /* ===== Coulisses (P) : la salle reste sur la diapo envoyée ; Entrée ou « Montrer à la salle » envoie la diapo d’ici ===== */
 var PREPA=false,FROZ=null,FROZI=-1;
-function roomSlide(){return PREPA&&FROZ?FROZ:(slides[cur]||{t:""})}
+var BIBV=null;   /* verset de la fenêtre Bible affiché dans la salle, par-dessus la prédication (qui reste chargée) */
+function roomSlide(){return BIBV?BIBV:PREPA&&FROZ?FROZ:(slides[cur]||{t:""})}
 function prepUI(){$("prepa").classList.toggle("on",PREPA);$("prepa").innerHTML=PREPA?"🎬 Quitter les coulisses <small>(P)</small>":"🎬 Coulisses <small>(P)</small>";$("envoi").hidden=!PREPA;
   document.body.classList.toggle("prepa",PREPA);const i=$("prepinfo");i.hidden=!PREPA;
   if(PREPA){const same=FROZI===cur&&FROZ&&slides[cur]&&FROZ.t===slides[cur].t;i.textContent=same?"🎬 Coulisses : la salle voit cette diapo. Changez ou modifiez librement, la salle ne voit rien.":"🎬 Coulisses : la salle voit encore "+(FROZ&&FROZ.lab?FROZ.lab:FROZI>=0?"la diapo "+(FROZI+1):"l’ancienne diapo")+". Cliquez sur « 📤 Montrer à la salle » (ou Entrée) pour lui montrer celle-ci."}}
@@ -986,7 +987,7 @@ function envoyer(){if(!slides.length)return;FROZ=Object.assign({},slides[cur]);F
 function prepa(on){PREPA=!!on;if(PREPA){FROZ=Object.assign({},slides[cur]||{t:""});FROZI=slides.length?cur:-1;msg("🎬 Coulisses : la salle garde la diapo actuelle. Préparez ici, puis « 📤 Montrer à la salle ».")}else{FROZ=null;FROZI=-1;msg("📺 La salle suit de nouveau ce que vous affichez.")}show()}
 /* ===== Mode lecture : le texte de la brochure défile en continu (prompteur), vitesse réglable ici et sur la télécommande ===== */
 var LECT={on:false,paused:false,v:3,pos:0,key:"",idx:[],lt:0,raf:0};
-function lectTargets(){const a=[$("prev")];if(pw&&!pw.closed){const x=pw.document.getElementById("s");if(x)a.push(x)}if(SALLE)a.push($("sallein"));return a}
+function lectTargets(){const a=[$("prev")];if(BIBV)return a;if(pw&&!pw.closed){const x=pw.document.getElementById("s");if(x)a.push(x)}if(SALLE)a.push($("sallein"));return a}
 function lectRef(){const t=lectTargets();return t[t.length-1]}
 function lectIdx(){const s=slides[cur];if(!s)return[];const id=sid(s),o=[];slides.forEach((x,i)=>{if(sid(x)===id&&!x.cover&&!x.att&&!x.fin&&(!x.sal||s.sal)&&!x.vs&&String(x.t||"").trim())o.push(i)});return o}
 function lectBuild(el){const d=el.ownerDocument;if(!el._pr){const pr=d.createElement("div");pr.style.cssText="position:absolute;inset:0;overflow:hidden;z-index:3;pointer-events:none;display:none";const pi=d.createElement("div");pr.append(pi);el._pr=pr;el._pi=pi}
@@ -1037,15 +1038,15 @@ function show(){
   paint($("prev"),LECT.on?{t:""}:sl);opNext();rcState();
   try{record()}catch(e){}
   const LS=$("list").style;LS.setProperty("--tbg",S.img?`url("${S.img}") center/cover`:S.bg);LS.setProperty("color",$("color").value);
-  if(pw&&!pw.closed){const s=pw.document.getElementById("s");if(s)paint(s,LECT.on?{t:""}:roomSlide())}
-  if(SALLE)paint($("sallein"),LECT.on?{t:""}:roomSlide());try{prepUI()}catch(e){}try{lectAll()}catch(e){}
+  if(pw&&!pw.closed){const s=pw.document.getElementById("s");if(s){paint(s,LECT.on&&!BIBV?{t:""}:roomSlide());if(BIBV&&s._pr)s._pr.style.display="none"}}
+  if(SALLE){const s=$("sallein");paint(s,LECT.on&&!BIBV?{t:""}:roomSlide());if(BIBV&&s._pr)s._pr.style.display="none"}try{prepUI()}catch(e){}try{lectAll()}catch(e){}
   $("ed").value=slides[cur]?slides[cur].t:"";try{updRs()}catch(e){}
   {const sc=slides[cur],sr=sc&&sc.cover?slideSrc(sc):null,o=sr&&LIB.find(x=>x.id===sr.id);$("lieubar").hidden=!o;if(o&&document.activeElement!==$("lieu")){$("lieu").value=o.lieu||tidy(o.pages,o.title).lieu||"";$("lieu").dataset.id=o.id}}$("cnt").textContent=slides.length?`(${cur+1}/${slides.length})`:"";
   [...$("list").children].forEach((c,i)=>{c.classList.toggle("on",i===cur);c.classList.toggle("air",PREPA&&i===FROZI)});
   if(SEL&&slides.length){const s=slides[cur],nx=slides[cur+1];if(s&&sid(s)===SEL.id&&!s.cover&&(!nx||sid(nx)!==SEL.id||nx.cover))msg("🎯 Fin des paragraphes demandés (§ "+SEL.txt+"). Cliquez sur « Tout » pour retrouver toute la brochure.")}
   const on=$("list").children[cur];if(on)on.scrollIntoView({block:"nearest"});
 }
-function go(i){if(!slides.length)return;if(LECT.on){lectJump(i);return}cur=Math.min(slides.length-1,Math.max(0,i));blank=false;show();saveState()}
+function go(i){if(BIBV){BIBV=null;bwMark();msg("↩ Retour à la prédication.");if(i===cur+1||i===cur-1||i===cur){show();rcState(true);return}}if(!slides.length)return;if(LECT.on){lectJump(i);return}cur=Math.min(slides.length-1,Math.max(0,i));blank=false;show();saveState()}
 /* ===== Télécommande : canal temps réel propre à chaque utilisateur ===== */
 let RC="",RCH=null,RCT=null,RCLAST=0,RCOPEN=false;
 function rcToken(){if(!RC){RC=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"");saveState()}return RC}
@@ -1778,7 +1779,8 @@ function bibWin(){menu(false);if(BWIN&&!BWIN.closed){BWIN.focus();return}
   try{BWS.tr=localStorage.getItem("acc-btr")||"lsg"}catch(e){}
   const d=BWIN.document;d.open();d.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Bible — ACC SermonCast</title><style>'+
    '*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:"Plus Jakarta Sans",system-ui,Segoe UI,sans-serif;background:#eef2fb;color:#14213d}'+
-   '#top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0d47a1;color:#fff}#top b{font-size:18px}#top select{font:inherit;font-size:15px;padding:6px 10px;border-radius:8px;border:0}#top span{flex:1;opacity:.9;font-size:13px;text-align:right}'+
+   '#top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0d47a1;color:#fff}#top b{font-size:18px}#top select{font:inherit;font-size:15px;padding:6px 10px;border-radius:8px;border:0}#top input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border-radius:8px;border:0}#top button{font:inherit;font-weight:700;padding:8px 12px;border-radius:8px;border:0;background:#ffd54f;color:#14213d;cursor:pointer}'+
+   '.res{font-size:12px;color:#5b6b8f;font-weight:700;margin-right:6px}#foot{padding:6px 14px;font-size:12px;color:#5b6b8f;border-top:1px solid #dbe3f5}'+
    '#main{display:flex;gap:14px;padding:14px;height:calc(100% - 54px)}'+
    '#books{flex:0 0 46%;overflow:auto;background:#fff;border:2px solid #c9d6f2;border-radius:14px;padding:12px}'+
    '.sec{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0d47a1;margin:6px 2px 8px}'+
@@ -1791,18 +1793,20 @@ function bibWin(){menu(false);if(BWIN&&!BWIN.closed){BWIN.focus();return}
    '#vs{flex:1;overflow:auto;padding:6px 14px 30px}#vs h3{position:sticky;top:0;background:#fff;margin:0;padding:10px 0 6px;color:#0d47a1;font-size:15px;border-bottom:1px solid #eef2fb}'+
    '.v{padding:6px 8px;border-radius:8px;line-height:1.45;cursor:pointer;user-select:none}.v:hover{background:#eef4ff}.v.sel{background:#dce8ff}.v.on{background:#0d47a1;color:#fff}.v b{color:#0d47a1;margin-right:6px}.v.on b{color:#ffd54f}'+
    '#hint{color:#5b6b8f;padding:30px;text-align:center;line-height:1.5}'+
-   '</style></head><body><div id="top"><b>📖 Bible</b><select id="tr"></select><span>Double-cliquez sur une écriture pour la projeter · ↑ ↓ : verset suivant / précédent</span></div>'+
-   '<div id="main"><div id="books"></div><div id="txt"><div id="th"><h2 id="bt">Choisissez un livre</h2><div id="chips"></div></div><div id="vs"><p id="hint">Choisissez la version en haut, puis un livre à gauche.<br>Toutes les écritures du livre s’affichent ici.</p></div></div></div>'+
+   '</style></head><body><div id="top"><b>📖 Bible</b><select id="tr"></select><input id="q" type="search" placeholder="Rechercher : Marc 1:2, Jn 3 16, ou des mots…" autocomplete="off"><button id="back" type="button" title="La salle revient à la prédication">↩ Prédication</button></div>'+
+   '<div id="main"><div id="books"></div><div id="txt"><div id="th"><h2 id="bt">Choisissez un livre</h2><div id="chips"></div></div><div id="vs"><p id="hint">Choisissez la version en haut, puis un livre à gauche, ou tapez une référence dans la barre de recherche.<br>Toutes les écritures du livre s’affichent ici.</p></div><div id="foot">Double-clic sur une écriture : projetée dans la salle (la prédication reste chargée) · ↑ ↓ : verset suivant / précédent · Échap : retour à la prédication</div></div></div>'+
    '<scr'+'ipt>'+
    'document.addEventListener("dblclick",function(e){var v=e.target.closest(".v");if(!v)return;var o=window.opener;if(!o||o.closed){alert("Rouvrez la Bible depuis SermonCast.");return}'+
    'try{if(!o.projecting()&&o.screen.isExtended){var w=window.open("","projection",o.projFeat());if(w)o.bwRoom(w)}}catch(x){}'+
-   'o.bwPick(+v.dataset.c,+v.dataset.v);try{window.focus()}catch(x){}});'+
+   'o.bwPick(+v.dataset.b,+v.dataset.c,+v.dataset.v);try{window.focus()}catch(x){}});'+
    'document.addEventListener("click",function(e){var v=e.target.closest(".v");if(!v)return;var s=document.querySelector(".v.sel");if(s)s.classList.remove("sel");v.classList.add("sel")});'+
-   'document.addEventListener("keydown",function(e){var o=window.opener;if(!o||o.closed)return;var k=e.key;'+
+   'document.addEventListener("keydown",function(e){var o=window.opener;if(!o||o.closed)return;var k=e.key;if(e.target&&e.target.id==="q"){if(k==="Enter"){e.preventDefault();o.bwSearch(e.target.value)}if(k==="Escape")e.target.value="";return}if(k==="Escape"){o.bwBack();return}'+
    'if(k==="ArrowDown"||k==="ArrowRight"||k==="PageDown"){e.preventDefault();o.bwStep(1)}else if(k==="ArrowUp"||k==="ArrowLeft"||k==="PageUp"){e.preventDefault();o.bwStep(-1)}else if(k==="b"||k==="B"){o.bwStep(0)}});'+
    '</scr'+'ipt></body></html>');d.close();
   const S0=d.getElementById("tr");BIBLES.forEach(([id,n])=>{const o=d.createElement("option");o.value=id;o.textContent=n;S0.append(o)});S0.value=BWS.tr;
   S0.onchange=()=>{BWS.tr=S0.value;try{localStorage.setItem("acc-btr",BWS.tr)}catch(e){}if(BWS.bi>=0)bwBook(BWS.bi)};
+  {const q=d.getElementById("q");let t=0;q.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{if(bwParse(q.value))bwSearch(q.value)},450)});setTimeout(()=>q.focus(),100)}
+  d.getElementById("back").onclick=bwBack;
   const B=d.getElementById("books");[["Ancien Testament",0,39],["Nouveau Testament",39,66]].forEach(([n,a,z])=>{const h=d.createElement("div");h.className="sec";h.textContent=n;const G=d.createElement("div");G.className="grid";
     LIVRES.slice(a,z).forEach((Lv,k)=>{const b=d.createElement("button");b.type="button";b.textContent=ABR[Lv]||Lv;b.title=Lv;b.dataset.bi=a+k;b.onclick=()=>bwBook(a+k);G.append(b)});B.append(h,G)});
   if(BWS.bi>=0)bwBook(BWS.bi)}
@@ -1812,14 +1816,31 @@ async function bwBook(bi){if(!BWIN||BWIN.closed)return;const d=BWIN.document,V=d
   if(BWS.bi!==bi)return;const chs=D.b[bi]||[],F=d.createDocumentFragment(),C=d.getElementById("chips");d.getElementById("bt").textContent=LIVRES[bi]+" — "+D.n;
   chs.forEach((vv,ci)=>{const h=d.createElement("h3");h.id="c"+(ci+1);h.textContent=(LIVRES[bi]==="Psaumes"?"Psaume ":"Chapitre ")+(ci+1);F.append(h);
     const cb=d.createElement("button");cb.type="button";cb.textContent=ci+1;cb.onclick=()=>{const t=d.getElementById("c"+(ci+1));if(t)V.scrollTop=t.offsetTop-V.offsetTop};C.append(cb);
-    vv.forEach((t,vi)=>{if(!t)return;const x=d.createElement("div");x.className="v";x.dataset.c=ci+1;x.dataset.v=vi+1;x.title="Double-cliquez pour projeter";const b=d.createElement("b");b.textContent=vi+1;x.append(b,d.createTextNode(fixTxt(t)));F.append(x)})});
-  V.append(F);V.scrollTop=0;bwMark()}
-function bwPick(c,v){if(BWS.bi<0)return;const D=BIB[BWS.tr];if(!D)return;BWS.c=c;BWS.v=v;const book=LIVRES[BWS.bi],R0={book,bi:BWS.bi,ch:c},G={id:BWS.tr,d:D,C:(D.b[BWS.bi]||[])[c-1]||[]};
-  if(PREPA)prepa(false);if(LECT.on)lectStop();
-  run(()=>bibSlides(R0,G,0,0).map(s=>Object.assign(s,{bgc:BIBBLEU})),"📖 "+vRef(book,c));LAST={kind:"bib"};const k=slides.findIndex(s=>pnum(s)===v);if(k>0)go(k);else show();saveState();bwMark()}
-function bwStep(n){if(!slides.length)return;if(n===0){blank=!blank;show();return}go(cur+n);const s=slides[cur];if(s&&s.bib){const m=/:(\d+)/.exec(s.bib);if(m)BWS.v=+m[1]}bwMark()}
-function bwMark(){if(!BWIN||BWIN.closed)return;const d=BWIN.document;d.querySelectorAll(".v.on").forEach(x=>x.classList.remove("on"));
-  const s=slides[cur];if(!s||!s.bib||BWS.bi<0||!BWS.c)return;const m=/:(\d+)/.exec(s.bib);const x=d.querySelector('.v[data-c="'+BWS.c+'"][data-v="'+(m?m[1]:BWS.v)+'"]');if(x){x.classList.add("on");x.scrollIntoView({block:"nearest"})}}
+    vv.forEach((t,vi)=>{if(!t)return;const x=d.createElement("div");x.className="v";x.dataset.b=bi;x.dataset.c=ci+1;x.dataset.v=vi+1;x.title="Double-cliquez pour projeter";const b=d.createElement("b");b.textContent=vi+1;x.append(b,d.createTextNode(fixTxt(t)));F.append(x)})});
+  V.append(F);V.scrollTop=0;bwMark();return true}
+function bwVerse(b,c,v){const D=BIB[BWS.tr];if(!D)return null;const t=((D.b[b]||[])[c-1]||[])[v-1];if(!t)return null;const ref=vRef(LIVRES[b],c,v),T=BIBLES.find(x=>x[0]===BWS.tr)||["","",""];
+  return{t,bgc:BIBBLEU,bibRef:1,bib:ref+" ("+T[2]+")",lab:"",part:1,parts:1,src:{id:"bib-"+BWS.tr+"-"+b+"-"+c,title:ref,code:T[2]}}}
+function bwPick(b,c,v){const s=bwVerse(b,c,v);if(!s)return;BWS.vb=b;BWS.c=c;BWS.v=v;if(PREPA)prepa(false);if(LECT.on&&!LECT.paused)lectPause();
+  BIBV=s;blank=false;show();rcState(true);msg("📖 "+vRef(LIVRES[b],c,v)+" à l’écran de la salle. La prédication reste prête : cliquez une diapo (ou ↑ ↓) pour y revenir.");
+  try{if(projecting()&&enDirect()&&!isMembre())queueRec("txt-bib@"+norm(s.bib).replace(/[^a-z0-9]+/g,""),s.bib,"","verset",cur)}catch(e){}bwMark()}
+function bwStep(n){if(n===0){blank=!blank;show();return}if(!BIBV){if(slides.length)go(cur+n);return}
+  const D=BIB[BWS.tr];if(!D)return;let b=BWS.vb,c=BWS.c,v=BWS.v+n;const C=(D.b[b]||[]);
+  if(v<1){c--;if(c<1)return;v=(C[c-1]||[]).length}else if(v>(C[c-1]||[]).length){c++;if(c>C.length)return;v=1}bwPick(b,c,v)}
+function bwBack(){if(!BIBV)return;BIBV=null;show();rcState(true);bwMark();msg("↩ La salle est revenue à la prédication.")}
+function bwMark(){if(!BWIN||BWIN.closed)return;const d=BWIN.document;d.querySelectorAll(".v.on").forEach(x=>x.classList.remove("on"));const bk=d.getElementById("back");if(bk)bk.style.visibility=BIBV?"visible":"hidden";
+  if(!BIBV)return;const x=d.querySelector('.v[data-b="'+BWS.vb+'"][data-c="'+BWS.c+'"][data-v="'+BWS.v+'"]');if(x){x.classList.add("on");x.scrollIntoView({block:"nearest"})}}
+function bwParse(q){q=String(q||"").trim();const m=/^((?:[123]\s*)?[^\d:]+?)\s*(\d+)?(?:\s*[:.,\s]\s*(\d+))?\s*$/.exec(q);if(!m)return null;
+  const bk=livreExact(m[1])||livresPour(m[1])[0];if(!bk)return null;if(!m[2]&&nzL(bk).indexOf(nzL(m[1]))!==0)return null;return{b:LIVRES.indexOf(bk),c:+(m[2]||0),v:+(m[3]||0)}}
+async function bwSearch(q){if(!BWIN||BWIN.closed)return;const d=BWIN.document,V=d.getElementById("vs");q=String(q||"").trim();if(!q)return;
+  const r=bwParse(q);
+  if(r){if(BWS.bi!==r.b||!V.querySelector(".v[data-b='"+r.b+"']")){if(!await bwBook(r.b))return}
+    if(r.c){const x=r.v?d.querySelector('.v[data-c="'+r.c+'"][data-v="'+r.v+'"]'):d.getElementById("c"+r.c);if(x){V.scrollTop=x.offsetTop-V.offsetTop-8;if(r.v){d.querySelectorAll(".v.sel").forEach(y=>y.classList.remove("sel"));x.classList.add("sel")}}}return}
+  let D;try{D=await bibLoad(BWS.tr)}catch(e){return}const w=nzL(q).split(" ").filter(x=>x.length>1);if(!w.length)return;
+  const F=d.createDocumentFragment();let n=0;
+  for(let b=0;b<66&&n<300;b++)(D.b[b]||[]).forEach((C,ci)=>C.forEach((t,vi)=>{if(n>=300||!t)return;const z=nzL(t);if(w.every(x=>z.indexOf(x)>=0)){n++;const x=d.createElement("div");x.className="v";x.dataset.b=b;x.dataset.c=ci+1;x.dataset.v=vi+1;x.title="Double-cliquez pour projeter";
+      const r0=d.createElement("span");r0.className="res";r0.textContent=vRef(LIVRES[b],ci+1,vi+1);x.append(r0,d.createTextNode(fixTxt(t)));F.append(x)}}));
+  BWS.bi=-1;d.querySelectorAll("#books button.on").forEach(x=>x.classList.remove("on"));d.getElementById("chips").innerHTML="";
+  d.getElementById("bt").textContent="🔎 « "+q+" » — "+(n>=300?"300 premiers résultats":n+" résultat"+(n>1?"s":""));V.innerHTML="";if(!n)V.innerHTML='<p id="hint">Aucun verset trouvé.</p>';V.append(F);V.scrollTop=0;bwMark()}
 $("bibbtn").onclick=bibWin;
 $("bwback").onclick=()=>{if(BW.ch)BW.ch=0;else BW.bi=-1;bwRender()};$("bwx").onclick=bibClose;$("bopen").onclick=bibOpen;
 $("bwtr").onchange=()=>{BW.tr=$("bwtr").value;bwRender()};

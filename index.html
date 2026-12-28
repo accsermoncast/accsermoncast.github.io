@@ -330,6 +330,8 @@ body.r-membre .nav .rc-top{display:none!important}
 .appver{display:inline-block;margin-top:4px;font-size:11px;color:var(--mu);opacity:.8}
 /* v15 : saisie des versets */
 .vrow{display:grid;grid-template-columns:minmax(0,1fr) 70px 96px;gap:8px}.vrow input{min-width:0}
+.crow{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px}.crow input{min-width:0}
+.bl>div{cursor:pointer;display:block!important;padding:8px 10px;line-height:1.4}.bl>div b{margin-right:6px;color:var(--ac,#22d3ee)}.bl>div.on{outline:2px solid var(--ac,#22d3ee)}
 .vsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:0}.vsug:empty{display:none}
 .vsug button{padding:6px 12px;border-radius:999px;font-size:13px}.vsug button:first-child{background:var(--g);color:#fff;border-color:transparent}
 #vlist .vedit{outline:2px solid var(--v);outline-offset:2px;border-radius:10px}
@@ -484,6 +486,8 @@ body.r-membre .nav .rc-top{display:none!important}
 <p class="nsec eq-only">✎ Préparer le culte</p>
 <button data-tab="te" type="button">📜 Écriture du jour</button>
 <button data-tab="tv" type="button">✝️ Versets lus</button>
+<button data-tab="tc" type="button">🎵 Cantiques du jour</button>
+<button data-tab="tb" type="button">📖 Bible</button>
 <button data-tab="ts" type="button">🤝 Salutations</button>
 <button data-tab="tw" type="button" class="eq-only">⏳ Écran d’attente et de fin</button>
 <p class="nsec">📅 Suivre</p>
@@ -524,6 +528,25 @@ body.r-membre .nav .rc-top{display:none!important}
 <textarea id="fan" rows="4" placeholder="Laissez vide pour reprendre les annonces de l’écran d’attente."></textarea>
 <label class="chip" style="margin-top:8px;display:inline-flex"><input id="fvs" type="checkbox" checked> Afficher un verset de bénédiction</label>
 <button id="fgo" class="p w" type="button" style="margin-top:10px">▶ Projeter l’écran de fin</button>
+</div>
+<div class="dv" id="tc" hidden>
+<p class="hint">Les chants prévus pour le culte : numéro dans le recueil et titre. L’équipe et le prédicateur les ajoutent, tout le monde les voit.</p>
+<div class="prg-only"><h3>Ajouter un cantique</h3>
+<div class="crow"><input id="cnum" type="text" inputmode="numeric" placeholder="N°" maxlength="8" autocomplete="off" aria-label="Numéro dans le recueil"><input id="ctit" type="text" placeholder="Titre (facultatif)" maxlength="90" autocomplete="off" aria-label="Titre du cantique"></div>
+<button id="cadd" class="w" type="button" style="margin-top:8px">➕ Ajouter</button></div>
+<h3>Cantiques du jour (<span id="cnb">0</span>)</h3>
+<div class="vl" id="clist"></div>
+<button id="call" class="p w" type="button" style="margin-top:10px">▶ Projeter les cantiques</button>
+<button id="cclr" class="w prg-only" type="button" style="margin-top:8px">🧹 Vider la liste</button>
+</div>
+<div class="dv" id="tb" hidden>
+<p class="hint">La Bible en français (traductions libres de droits). Choisissez le livre et le chapitre : un clic sur un verset le projette, puis ↑ ↓ passent au verset suivant ou précédent.</p>
+<select id="btr" aria-label="Traduction" style="width:100%"></select>
+<div class="vrow" style="margin-top:8px"><input id="bbook" type="text" placeholder="Livre (ex. Jean)" maxlength="40" autocomplete="off" aria-label="Livre"><input id="bchap" type="text" inputmode="numeric" placeholder="Chap." maxlength="3" autocomplete="off" aria-label="Chapitre"><input id="bvers" type="text" placeholder="Verset(s)" maxlength="20" autocomplete="off" aria-label="Verset ou versets, ex. 16 ou 16-18"></div>
+<div id="bsug" class="vsug"></div>
+<div class="g2b" style="margin-top:8px"><button id="bshow" type="button">👁 Afficher le chapitre</button><button id="bproj" class="p" type="button">▶ Projeter</button></div>
+<p id="binfo" class="hint" style="margin-top:8px"></p>
+<div class="vl bl" id="blist"></div>
 </div>
 <div class="dv" id="tv" hidden>
 <p class="hint">Reportez ici les versets lus pendant le culte, pour les projeter. Ils sont notés dans le calendrier quand ils sont projetés pendant le direct. Tapez le début du livre : « Da » propose Daniel.</p>
@@ -906,7 +929,7 @@ function blocks(m,title){
 let SEL=null,FULL=null,NOREC=false;
 function parseSel(t){const z=new Set();String(t||"").replace(/(\d{1,3})\s*(?:-|–|—|à|au|a)\s*(\d{1,3})|(\d{1,3})/gi,(m,a,b,c)=>{if(c)z.add(+c);else{let x=+a,y=+b;if(x>y)[x,y]=[y,x];for(let i=x;i<=Math.min(y,x+400);i++)z.add(i)}return m});return z}
 function sid(x){return x&&x.src?x.src.id:(CURSRC&&CURSRC.id)}
-function pnum(x){const m=/^§\s*(\d+)/.exec((x&&x.lab)||"");return m?+m[1]:null}
+function pnum(x){const m=/^(?:§|v\.)\s*(\d+)/.exec((x&&x.lab)||"");return m?+m[1]:null}
 function selUI(){$("selx").hidden=!SEL;$("selchip").hidden=!SEL;$("selchip").textContent=SEL?"🎯 § "+SEL.txt:"";if(document.activeElement!==$("sel"))$("sel").value=SEL?SEL.txt:""}
 function applySel(keep){const base=FULL||slides,co=slides[cur];
   if(!SEL){slides=base;FULL=null}else{FULL=base;let on=false;slides=base.filter(x=>{if(sid(x)!==SEL.id||x.cover)return true;const n=pnum(x);if(n!==null)on=SEL.set.has(n);else if(x.lab)on=false;return on})}
@@ -936,7 +959,7 @@ function cut0(){if(rb){dirty=false;slides=rb();if(cur>=slides.length)cur=Math.ma
 }
 function list(){
   const L=$("list");L.innerHTML="";
-  slides.forEach((s,i)=>{const d=document.createElement("div"),b=document.createElement("b"),t=document.createElement("span");b.textContent=(s.cover?"Titre":(s.lab||(i+1)))+(s.parts>1?" · "+s.part+"/"+s.parts:"");t.textContent=fixTxt(s.t).slice(0,160);d.append(b,t);d.onclick=()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();go(i)};L.appendChild(d)});
+  slides.forEach((s,i)=>{const d=document.createElement("div"),b=document.createElement("b"),t=document.createElement("span");b.textContent=(s.ct?"🎵 Cantique":s.cover?"Titre":(s.lab||(i+1)))+(s.parts>1?" · "+s.part+"/"+s.parts:"");t.textContent=fixTxt(s.t).slice(0,160);d.append(b,t);d.onclick=()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();go(i)};L.appendChild(d)});
 }
 /* ===== Coulisses (P) : la salle reste sur la diapo envoyée ; Entrée ou « Montrer à la salle » envoie la diapo d’ici ===== */
 var PREPA=false,FROZ=null,FROZI=-1;
@@ -1109,7 +1132,7 @@ $("rcfok").onclick=()=>{const v=$("rcf").value.trim();if(v){rcSend("find",0,{txt
 $("rcgo").onclick=()=>{const n=parseInt($("rcg").value,10);if(n){rcSend("go",n);$("rcg").value=""}};$("rcg").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")$("rcgo").click()};
 /* ===== Vue opérateur : diapo suivante, heure, temps de projection ===== */
 let PJSTART=0;
-const excerpt=(s,n)=>s?((s.cover?"Titre : ":s.lab?s.lab+(s.parts>1?" · "+s.part+"/"+s.parts:"")+" — ":"")+fixTxt(s.t).replace(/\s+/g," ").slice(0,n||110)):"";
+const excerpt=(s,n)=>s?((s.ct?"🎵 ":s.cover?"Titre : ":s.lab?s.lab+(s.parts>1?" · "+s.part+"/"+s.parts:"")+" — ":"")+fixTxt(s.t).replace(/\s+/g," ").slice(0,n||110)):"";
 function opNext(){const nx=slides[cur+1];$("opnext").textContent=nx?excerpt(nx,140):"— dernière diapositive —"}
 function hms(ms){const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return (h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(x).padStart(2,"0")}
 setInterval(()=>{const d=new Date();$("opclock").textContent=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -1538,8 +1561,8 @@ $("rbt").onclick=()=>ribbon(document.body.classList.contains("norib"),true);
 function chrome(){const t=document.querySelector(".top"),r=document.querySelector(".ribbon");if(!t||!r)return;const h=t.offsetHeight,R2=document.documentElement.style;R2.setProperty("--toph",h+"px");R2.setProperty("--chrome",(h+r.offsetHeight)+"px")}
 try{new ResizeObserver(chrome).observe(document.querySelector(".ribbon"))}catch(e){}addEventListener("resize",chrome);
 (()=>{let v=null;try{v=localStorage.getItem("acc-ruban")}catch(e){}ribbon(v==="1",false)})();chrome();
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));["tp","te","tk","tst","tw","tv","ts","th","tm"].forEach(id=>$(id).hidden=id!==b.dataset.tab);
-  const t=b.dataset.tab;if(t==="tk")loadMonth();if(t==="tst")loadStats();if(t==="tw")waitUI();if(t==="tv")renderVS();if(t==="ts")renderSAL();if(t==="th")renderHist();if(t==="tm")loadMembres();if(t==="te")pollProg(true)});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));["tp","te","tk","tst","tw","tv","tc","tb","ts","th","tm"].forEach(id=>$(id).hidden=id!==b.dataset.tab);
+  const t=b.dataset.tab;if(t==="tk")loadMonth();if(t==="tst")loadStats();if(t==="tw")waitUI();if(t==="tv")renderVS();if(t==="tc"){renderCT();pollCant()}if(t==="tb")bibUI();if(t==="ts")renderSAL();if(t==="th")renderHist();if(t==="tm")loadMembres();if(t==="te")pollProg(true)});
 function tab(id){const b=document.querySelector('.nav [data-tab="'+id+'"]');if(b)b.click()}
 $("home").onclick=()=>{menu(false);closeWork()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("menu"))menu(false)});
@@ -1654,6 +1677,54 @@ function verseSlides(list){const max=maxChars(),out=[];let g=[],len=0;const src0
     if(ch.length>1){flush();ch.forEach((c,i)=>{g=[{id:v.id,ref:v.ref,t:c,part:i>0}];flush()});return}
     if(g.length>=nPer("vs")||(g.length&&len+txt.length>max*1.8))flush();g.push({id:v.id,ref:v.ref,t:txt});len+=txt.length});
   flush();return out.map((s,i,a)=>({...s,part:i+1,parts:a.length}))}
+/* ===== 28/12 : Cantiques du jour (liste partagée, colonne programme.cantiques) ===== */
+var CANT=[];try{CANT=JSON.parse(localStorage.getItem("acc-cant")||"[]")||[]}catch(e){CANT=[]}
+function ctTxt(c){return (c.num?"Cantique n° "+c.num:"Cantique")+(c.tit?" — "+c.tit:"")}
+function renderCT(){$("cnb").textContent=CANT.length;const L=$("clist");L.innerHTML="";const ed=canEcr();
+  if(!CANT.length)L.append(el("p","hint",ed?"Aucun cantique pour l’instant : ajoutez-en un ci-dessus.":"Rien n’a encore été préparé."));
+  CANT.forEach((c,i)=>{const d=el("div",""),t=el("div","vt");t.append(el("b","","🎵 "+(c.num?"N° "+c.num:"Cantique")),el("small","",c.tit||"—"));t.style.cursor="pointer";t.onclick=()=>projCT(i);d.append(t);
+    const b=(x,ti,f)=>{const k=el("button","",x);k.type="button";k.title=ti;k.onclick=f;d.append(k)};
+    b("▶","Projeter",()=>projCT(i));
+    if(ed){b("▲","Monter",()=>{if(i){[CANT[i-1],CANT[i]]=[CANT[i],CANT[i-1]];saveCant()}});b("✕","Retirer",()=>{CANT.splice(i,1);saveCant()})}
+    L.append(d)})}
+function saveCant(){try{localStorage.setItem("acc-cant",JSON.stringify(CANT))}catch(e){}renderCT();if(!canEcr()||!SB)return;
+  cloud(()=>SB.from("programme").update({cantiques:CANT}).eq("id",1),"les cantiques du jour")}
+async function pollCant(){if(!SB||!ME||document.body.classList.contains("locked"))return;
+  try{const r=await SB.from("programme").select("cantiques").eq("id",1).maybeSingle();if(r.error||!r.data||!Array.isArray(r.data.cantiques))return;
+    if(JSON.stringify(r.data.cantiques)===JSON.stringify(CANT))return;CANT=r.data.cantiques;try{localStorage.setItem("acc-cant",JSON.stringify(CANT))}catch(e){}if(!$("tc").hidden)renderCT()}catch(e){}}
+setInterval(()=>{if(!document.hidden)pollCant()},20000);setTimeout(pollCant,4000);
+function ctSlides(){return CANT.map((c,i)=>({t:(c.num?"Cantique n° "+c.num:"Cantique")+(c.tit?"\n"+c.tit:""),cover:true,ct:true,lab:"",part:i+1,parts:CANT.length,src:{id:"ct",title:"Cantiques du jour",code:""}}))}
+function projCT(i){if(!CANT.length){msg("Ajoutez d’abord un cantique.");return}if(!okLose())return;run(ctSlides,"🎵 Cantiques du jour ("+CANT.length+")");LAST={kind:"ct"};if(i>0){go(i)}saveState()}
+$("cadd").onclick=()=>{const c={num:$("cnum").value.trim(),tit:$("ctit").value.trim()};if(!c.num&&!c.tit){msg("Indiquez le numéro ou le titre du cantique.");$("cnum").focus();return}
+  c.id="c"+Date.now();CANT.push(c);$("cnum").value="";$("ctit").value="";saveCant();$("cnum").focus();msg("🎵 Cantique ajouté ("+CANT.length+").")};
+["cnum","ctit"].forEach(i=>$(i).addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();$("cadd").click()}}));
+$("call").onclick=()=>projCT(0);$("cclr").onclick=()=>{if(!CANT.length||!confirm("Vider la liste des cantiques ?"))return;CANT=[];saveCant()};
+/* ===== 28/12 : Bible (fichiers bible/<id>.json du site : {n, b:[livre][chapitre][verset]}, ordre des 66 livres de LIVRES) ===== */
+const BIBLES=[["lsg","Louis Segond 1910","LSG"],["darby","Darby 1885","DARBY"],["martin","David Martin 1744","MARTIN"],["pgr","Perret-Gentil et Rilliet 1866","PGR"],["bbb","Bovet-Bonnet 1900","BBB"]];
+var BIB={},BIBP={};
+function bibLoad(id){if(BIB[id])return Promise.resolve(BIB[id]);if(!BIBP[id])BIBP[id]=fetch("bible/"+id+".json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{if(!d||!Array.isArray(d.b))throw new Error("fichier");BIB[id]=d;return d}).catch(e=>{delete BIBP[id];throw e});return BIBP[id]}
+function bibUI(){const S0=$("btr");if(!S0.options.length){BIBLES.forEach(([id,n])=>{const o=document.createElement("option");o.value=id;o.textContent=n;S0.append(o)});let v="lsg";try{v=localStorage.getItem("acc-btr")||"lsg"}catch(e){}S0.value=v}}
+function bibSug(){const B=$("bsug");B.innerHTML="";const q=$("bbook").value;if(!q.trim()||livreExact(q)===q.trim())return;
+  livresPour(q).forEach(L=>{const b=el("button","",L);b.type="button";b.addEventListener("pointerdown",e=>e.preventDefault());b.onclick=()=>{$("bbook").value=L;B.innerHTML="";$("bchap").focus()};B.append(b)})}
+function bibRef(){const v=$("bbook").value.trim();const book=livreExact(v)||livresPour(v)[0];if(!book){msg("📖 Livre non reconnu : tapez par ex. « Jean » ou « Ps ».");$("bbook").focus();return null}$("bbook").value=book;$("bsug").innerHTML="";
+  const ch=parseInt($("bchap").value,10);if(!(ch>0)){msg("📖 Indiquez le chapitre.");$("bchap").focus();return null}
+  const m=/^(\d+)(?:\s*[-–à]\s*(\d+))?$/.exec($("bvers").value.trim());return{book,bi:LIVRES.indexOf(book),ch,a:m?+m[1]:0,z:m?+(m[2]||m[1]):0}}
+async function bibGet(R0){const id=$("btr").value;try{localStorage.setItem("acc-btr",id)}catch(e){}$("binfo").textContent="⏳ Chargement de la Bible…";
+  try{const d=await bibLoad(id),C=(d.b[R0.bi]||[])[R0.ch-1];if(!C){$("binfo").textContent="";msg("📖 "+vRef(R0.book,R0.ch)+" n’existe pas (le livre a "+((d.b[R0.bi]||[]).length)+" chapitres).");return null}
+    $("binfo").textContent=vRef(R0.book,R0.ch)+" — "+d.n+" ("+C.length+" versets)";return{id,d,C}}
+  catch(e){$("binfo").textContent="⚠️ La Bible n’est pas encore installée sur le site (dossier « bible »), ou pas d’Internet.";return null}}
+function bibSlides(R0,G,a,z){const T=BIBLES.find(x=>x[0]===G.id)||["","",""],out=[],ref=vRef(R0.book,R0.ch);
+  G.C.forEach((t,i)=>{const n=i+1;if(a&&(n<a||n>z))return;if(!t)return;out.push({t,lab:"v. "+n,part:1,parts:1,bib:ref+":"+n+" ("+T[2]+")",src:{id:"bib-"+G.id+"-"+R0.bi+"-"+R0.ch+(a?"-"+a+"-"+z:""),title:ref,code:T[2]}})});return out}
+async function bibShow(){const R0=bibRef();if(!R0)return;const G=await bibGet(R0);if(!G)return;const L=$("blist");L.innerHTML="";
+  G.C.forEach((t,i)=>{const d=document.createElement("div"),b=document.createElement("b");b.textContent=i+1;d.append(b,document.createTextNode(fixTxt(t)));d.title="Projeter à partir de ce verset";
+    d.onclick=()=>{if(!okLose())return;run(()=>bibSlides(R0,G,0,0),"📖 "+vRef(R0.book,R0.ch));LAST={kind:"bib"};const k=slides.findIndex(s=>pnum(s)===i+1);if(k>0)go(k);saveState()};L.append(d)});
+  const f=R0.a&&L.children[R0.a-1];if(f){f.classList.add("on");f.scrollIntoView({block:"nearest"})}}
+async function bibProj(){const R0=bibRef();if(!R0)return;const G=await bibGet(R0);if(!G)return;if(!okLose())return;
+  const sl=bibSlides(R0,G,R0.a,R0.z);if(!sl.length){msg("📖 Ces versets n’existent pas dans ce chapitre.");return}
+  run(()=>sl,"📖 "+vRef(R0.book,R0.ch,R0.a?(R0.z>R0.a?R0.a+"-"+R0.z:R0.a):""));LAST={kind:"bib"};saveState()}
+$("bbook").addEventListener("input",bibSug);$("bbook").addEventListener("blur",()=>setTimeout(()=>{$("bsug").innerHTML=""},150));
+["bbook","bchap","bvers"].forEach(i=>$(i).addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();if(i==="bbook"&&$("bsug").firstChild){$("bsug").firstChild.click();return}bibShow()}}));
+$("btr").onchange=()=>{if($("bbook").value.trim()&&$("bchap").value.trim())bibShow()};$("bshow").onclick=bibShow;$("bproj").onclick=bibProj;
 const LIVRES=["Genèse","Exode","Lévitique","Nombres","Deutéronome","Josué","Juges","Ruth","1 Samuel","2 Samuel","1 Rois","2 Rois","1 Chroniques","2 Chroniques","Esdras","Néhémie","Esther","Job","Psaumes","Proverbes","Ecclésiaste","Cantique des cantiques","Ésaïe","Jérémie","Lamentations","Ézéchiel","Daniel","Osée","Joël","Amos","Abdias","Jonas","Michée","Nahum","Habacuc","Sophonie","Aggée","Zacharie","Malachie",
   "Matthieu","Marc","Luc","Jean","Actes","Romains","1 Corinthiens","2 Corinthiens","Galates","Éphésiens","Philippiens","Colossiens","1 Thessaloniciens","2 Thessaloniciens","1 Timothée","2 Timothée","Tite","Philémon","Hébreux","Jacques","1 Pierre","2 Pierre","1 Jean","2 Jean","3 Jean","Jude","Apocalypse"];
 const LIVRE_ALIAS={isaie:"Ésaïe",psaume:"Psaumes",ps:"Psaumes",cantique:"Cantique des cantiques",qohelet:"Ecclésiaste",ap:"Apocalypse",apo:"Apocalypse",mt:"Matthieu",mc:"Marc",lc:"Luc",jn:"Jean",rm:"Romains",he:"Hébreux",heb:"Hébreux"};
@@ -1883,7 +1954,8 @@ function queueRec(lib,titre,code,par,ordre){if(!SB||!ME)return;const now=new Dat
   REC.q.set(k,{culte_id:id,lib_id:lib,titre:titre||"",code:code||"",paragraphe:par,ordre:ordre||0,vu_at:now.toISOString()});clearTimeout(REC.t);REC.t=setTimeout(flushRec,1500)}
 function enDirect(){return wasLive===true&&!!liveCid}
 function record(){recUI();if(NOREC||!SB||!projecting()||!enDirect()||blank||restoring||isMembre())return;   /* v15 : rien n’est noté hors du direct */
-  if(PREPA&&cur!==FROZI)return;const s=slides[cur];if(!s)return;if(s.sal||s.att||s.fin)return;
+  if(PREPA&&cur!==FROZI)return;const s=slides[cur];if(!s)return;if(s.sal||s.att||s.fin||s.ct)return;
+  if(s.bib){queueRec("txt-bib@"+norm(s.bib).replace(/[^a-z0-9]+/g,""),s.bib,"","verset",cur);return}
   if(s.vs){s.vs.forEach(v=>queueRec("txt-"+v.id+"@"+norm(v.ref).replace(/[^a-z0-9]+/g,""),v.ref,"","verset",cur));return}
   let src=s.src;if(!src&&LAST&&LAST.kind==="lib"){const o=LIB.find(x=>x.id===LAST.id);if(o)src={id:o.id,title:o.title,code:o.code||""}}
   if(!src)return;const now=new Date(),id=liveCid||cidOf(now),par=s.cover?"titre":s.lab?String(s.lab).replace(/^§\s*/,"§ "):"diapo "+(cur+1),k=id+"|"+src.id+"|"+par;

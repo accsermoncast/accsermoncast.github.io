@@ -330,6 +330,15 @@ body.r-membre .nav .rc-top{display:none!important}
 .appver{display:inline-block;margin-top:4px;font-size:11px;color:var(--mu);opacity:.8}
 /* v15 : saisie des versets */
 .vrow{display:grid;grid-template-columns:minmax(0,1fr) 70px 96px;gap:8px}.vrow input{min-width:0}
+#bibw{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column}#bibw[hidden]{display:none}
+.bw-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bd);background:var(--bg2)}
+.bw-top button{padding:8px 14px}.bw-path{flex:1;font-weight:800;font-size:18px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bw-top select{max-width:260px}
+.bw-body{flex:1;overflow:auto;padding:16px 20px 30px}.bw-sec{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--c);margin:14px 0 8px;font-weight:800}
+.bw-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(var(--tw,128px),1fr))}
+.bw-grid button{min-height:58px;padding:8px 6px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center}
+.bw-grid.nt button{background:var(--pn2)}.bw-grid.num{--tw:64px}.bw-grid.num button{font-size:20px;min-height:58px}
+.bw-grid button:hover{border-color:var(--c);transform:translateY(-1px)}
+.bw-prev{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--pn);line-height:1.45;min-height:3em;color:var(--mu)}
 .crow{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px}.crow input{min-width:0}
 .bl>div{cursor:pointer;display:block!important;padding:8px 10px;line-height:1.4}.bl>div b{margin-right:6px;color:var(--ac,#22d3ee)}.bl>div.on{outline:2px solid var(--ac,#22d3ee)}
 .vsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:0}.vsug:empty{display:none}
@@ -339,6 +348,11 @@ body.r-membre .nav .rc-top{display:none!important}
 </style>
 </head>
 <body class="locked">
+<div id="bibw" hidden role="dialog" aria-label="Bible">
+<div class="bw-top"><button id="bwback" type="button" title="Retour">‹ Retour</button><div id="bwpath" class="bw-path">📖 Bible</div><select id="bwtr" aria-label="Traduction"></select><button id="bwx" type="button" title="Fermer (Échap)">✕</button></div>
+<div id="bwbody" class="bw-body"></div>
+</div>
+
 <div id="gobuf" hidden></div>
 <div id="projm" class="projm" hidden role="menu"><button id="pjwin" type="button">📺 Écrans de la salle (HDMI)<small>La projection va seule sur l’écran HDMI, l’interface reste ici</small></button><button id="pjsalle" type="button">📺 Écran de salle<small>Cette fenêtre devient l’écran, pilotée par la télécommande</small></button></div>
 <div id="netst" hidden>📴 Hors ligne</div>
@@ -540,7 +554,8 @@ body.r-membre .nav .rc-top{display:none!important}
 <button id="cclr" class="w prg-only" type="button" style="margin-top:8px">🧹 Vider la liste</button>
 </div>
 <div class="dv" id="tb" hidden>
-<p class="hint">La Bible en français (traductions libres de droits). Choisissez le livre et le chapitre : un clic sur un verset le projette, puis ↑ ↓ passent au verset suivant ou précédent.</p>
+<button id="bopen" class="p w" type="button" style="margin:6px 0 4px">📖 Ouvrir la Bible (livres, chapitres, versets)</button>
+<p class="hint">Ou recherche rapide : livre, chapitre, verset(s).</p>
 <select id="btr" aria-label="Traduction" style="width:100%"></select>
 <div class="vrow" style="margin-top:8px"><input id="bbook" type="text" placeholder="Livre (ex. Jean)" maxlength="40" autocomplete="off" aria-label="Livre"><input id="bchap" type="text" inputmode="numeric" placeholder="Chap." maxlength="3" autocomplete="off" aria-label="Chapitre"><input id="bvers" type="text" placeholder="Verset(s)" maxlength="20" autocomplete="off" aria-label="Verset ou versets, ex. 16 ou 16-18"></div>
 <div id="bsug" class="vsug"></div>
@@ -959,7 +974,7 @@ function cut0(){if(rb){dirty=false;slides=rb();if(cur>=slides.length)cur=Math.ma
 }
 function list(){
   const L=$("list");L.innerHTML="";
-  slides.forEach((s,i)=>{const d=document.createElement("div"),b=document.createElement("b"),t=document.createElement("span");b.textContent=(s.ct?"🎵 Cantique":s.cover?"Titre":(s.lab||(i+1)))+(s.parts>1?" · "+s.part+"/"+s.parts:"");t.textContent=fixTxt(s.t).slice(0,160);d.append(b,t);d.onclick=()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();go(i)};L.appendChild(d)});
+  slides.forEach((s,i)=>{const d=document.createElement("div"),b=document.createElement("b"),t=document.createElement("span");b.textContent=(s.ct?"🎵 Cantique":s.cover?"Titre":(s.lab||(i+1)))+(s.parts>1?" · "+s.part+"/"+s.parts:"");t.textContent=fixTxt(s.t).slice(0,160);d.append(b,t);d.onclick=()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();autoProj();go(i)};L.appendChild(d)});
 }
 /* ===== Coulisses (P) : la salle reste sur la diapo envoyée ; Entrée ou « Montrer à la salle » envoie la diapo d’ici ===== */
 var PREPA=false,FROZ=null,FROZI=-1;
@@ -1176,8 +1191,8 @@ function key(e){
   if(GOBUF&&e.key==="Escape"){e.preventDefault();GOBUF="";gobufUI();return}
   if((e.key==="m"||e.key==="M")&&doc===document){e.preventDefault();menu(true);return}
   if((e.key==="r"||e.key==="R")&&doc===document){e.preventDefault();ribbon(document.body.classList.contains("norib"),true);return}
-  if(["ArrowRight","ArrowDown","PageDown"," "].includes(e.key)){e.preventDefault();go(cur+1)}
-  else if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();go(cur-1)}
+  if(["ArrowRight","ArrowDown","PageDown"," "].includes(e.key)){e.preventDefault();if(slides.length&&doc===document)autoProj();go(cur+1)}
+  else if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();if(slides.length&&doc===document)autoProj();go(cur-1)}
   else if(e.key==="b"||e.key==="B"){blank=!blank;show()}
   else if(e.key==="f"||e.key==="F"){e.preventDefault();fsToggle(doc===document?$("prev"):doc.documentElement)}
 }
@@ -1322,7 +1337,7 @@ addEventListener("resize",show);
 $("proj").onclick=()=>{
   if(pw&&!pw.closed){placeHDMI(pw);show();return}
   let H=null;try{H=JSON.parse(localStorage.getItem("acc-hdmi")||"null")}catch(e){}
-  pw=window.open("","projection",H?"popup,left="+H.l+",top="+H.t+",width="+H.w+",height="+H.h:"width=1000,height=600");
+  pw=window.open("","projection",H?"popup,fullscreen,left="+H.l+",top="+H.t+",width="+H.w+",height="+H.h:"width=1000,height=600");
   if(!pw){msg("La fenêtre a été bloquée : autorisez les pop-ups pour ce site, ou utilisez « Plein écran ici ».");return}
   pw.document.open();
   pw.document.write('<!doctype html><html><head><meta charset="utf-8"><title>ACC SermonCast</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:wght@400;700&family=Noto+Serif:wght@400;600;700&family=Montserrat:wght@400;700&family=Oswald:wght@400;600&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}#s{width:100vw;height:100vh}</style></head><body><div id="s"></div></body></html>');
@@ -1331,13 +1346,18 @@ $("proj").onclick=()=>{
   pw.addEventListener("resize",show);
   pw.document.addEventListener("dblclick",()=>fsToggle(pw.document.documentElement));
   {const w=pw,once=()=>{if(!w.document.fullscreenElement)try{w.document.documentElement.requestFullscreen()}catch(e){}};w.document.addEventListener("click",once);w.addEventListener("keydown",once)}
-  placeHDMI(pw);
+  placeHDMI(pw).then(()=>{try{window.focus()}catch(e){}});
   pw.document.addEventListener("fullscreenchange",show);
   setTimeout(show,300);try{pw.document.fonts.ready.then(show)}catch(e){}
 };
 /* 28/12 : écrans de la salle (HDMI) — la fenêtre de projection va toute seule sur l’écran HDMI (Windows en mode « Étendre »),
    l’interface reste sur l’écran de l’ordinateur. API « Window Management » de Chrome / Edge (autorisation demandée une fois). */
-var SD=null;
+var SD=null,AUTOWARN=0;
+/* 28/12 (2) : un clic sur une diapo (ou ↑ ↓) l’affiche directement sur les écrans de la salle :
+   la fenêtre de la salle s’ouvre toute seule sur l’écran HDMI, l’ordinateur garde l’interface */
+function autoProj(){if(projecting())return;
+  if(!screen.isExtended){if(Date.now()-AUTOWARN>60000){AUTOWARN=Date.now();msg("📺 Écran de la salle non détecté : branchez le HDMI, puis touches Windows + P → « Étendre ».")}return}
+  try{$("pjwin").click()}catch(e){}setTimeout(()=>{try{window.focus()}catch(e){}},150)}
 function hdmiScreen(sd){const c=sd.currentScreen;return sd.screens.find(x=>x!==c&&!x.isPrimary)||sd.screens.find(x=>x!==c)||null}
 async function placeHDMI(w){
   if(!("getScreenDetails" in window)){if(!(screen.isExtended))msg("📺 Pour les écrans de la salle : touches Windows + P, choisissez « Étendre », puis glissez la fenêtre de projection sur l’écran HDMI et double-cliquez dedans.");return false}
@@ -1562,7 +1582,7 @@ function chrome(){const t=document.querySelector(".top"),r=document.querySelecto
 try{new ResizeObserver(chrome).observe(document.querySelector(".ribbon"))}catch(e){}addEventListener("resize",chrome);
 (()=>{let v=null;try{v=localStorage.getItem("acc-ruban")}catch(e){}ribbon(v==="1",false)})();chrome();
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));["tp","te","tk","tst","tw","tv","tc","tb","ts","th","tm"].forEach(id=>$(id).hidden=id!==b.dataset.tab);
-  const t=b.dataset.tab;if(t==="tk")loadMonth();if(t==="tst")loadStats();if(t==="tw")waitUI();if(t==="tv")renderVS();if(t==="tc"){renderCT();pollCant()}if(t==="tb")bibUI();if(t==="ts")renderSAL();if(t==="th")renderHist();if(t==="tm")loadMembres();if(t==="te")pollProg(true)});
+  const t=b.dataset.tab;if(t==="tk")loadMonth();if(t==="tst")loadStats();if(t==="tw")waitUI();if(t==="tv")renderVS();if(t==="tc"){renderCT();pollCant()}if(t==="tb"){bibUI();bibOpen()}if(t==="ts")renderSAL();if(t==="th")renderHist();if(t==="tm")loadMembres();if(t==="te")pollProg(true)});
 function tab(id){const b=document.querySelector('.nav [data-tab="'+id+'"]');if(b)b.click()}
 $("home").onclick=()=>{menu(false);closeWork()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("menu"))menu(false)});
@@ -1724,6 +1744,30 @@ async function bibProj(){const R0=bibRef();if(!R0)return;const G=await bibGet(R0
   run(()=>sl,"📖 "+vRef(R0.book,R0.ch,R0.a?(R0.z>R0.a?R0.a+"-"+R0.z:R0.a):""));LAST={kind:"bib"};saveState()}
 $("bbook").addEventListener("input",bibSug);$("bbook").addEventListener("blur",()=>setTimeout(()=>{$("bsug").innerHTML=""},150));
 ["bbook","bchap","bvers"].forEach(i=>$(i).addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();if(i==="bbook"&&$("bsug").firstChild){$("bsug").firstChild.click();return}bibShow()}}));
+/* panneau Bible : livres → chapitres → versets (petits carrés) ; un clic sur un verset projette */
+var BW={tr:"lsg",bi:-1,ch:0};
+const ABR={"Cantique des cantiques":"Cantique","1 Thessaloniciens":"1 Thess.","2 Thessaloniciens":"2 Thess.","1 Chroniques":"1 Chron.","2 Chroniques":"2 Chron.","Deutéronome":"Deutéron."};
+function bibOpen(){bibUI();menu(false);const S0=$("bwtr");if(!S0.options.length){BIBLES.forEach(([id,n])=>{const o=document.createElement("option");o.value=id;o.textContent=n;S0.append(o)})}
+  S0.value=$("btr").value||"lsg";BW.tr=S0.value;$("bibw").hidden=false;bwRender()}
+function bibClose(){$("bibw").hidden=true}
+function bwBtn(G,txt,fn,ti){const b=document.createElement("button");b.type="button";b.textContent=txt;if(ti)b.title=ti;b.onclick=fn;G.append(b);return b}
+async function bwRender(){const B=$("bwbody");B.innerHTML="";B.scrollTop=0;$("bwback").style.visibility=BW.bi<0?"hidden":"visible";
+  if(BW.bi<0){$("bwpath").textContent="📖 Bible — choisissez un livre";
+    [["Ancien Testament",0,39,""],["Nouveau Testament",39,66,"nt"]].forEach(([n,a,z,c])=>{const h=el("div","bw-sec",n);const G=el("div","bw-grid "+c);LIVRES.slice(a,z).forEach((L,k)=>bwBtn(G,ABR[L]||L,()=>{BW.bi=a+k;BW.ch=0;bwRender()},L));B.append(h,G)});return}
+  const book=LIVRES[BW.bi];let d;B.append(el("p","hint","⏳ Chargement…"));
+  try{d=await bibLoad(BW.tr)}catch(e){B.innerHTML="";B.append(el("p","hint","⚠️ La Bible n’est pas encore installée sur le site (dossier « bible »), ou pas d’Internet."));return}
+  B.innerHTML="";const chs=d.b[BW.bi]||[];
+  if(!BW.ch){$("bwpath").textContent="📖 "+book+" — choisissez un chapitre";const G=el("div","bw-grid num");chs.forEach((c,k)=>bwBtn(G,String(k+1),()=>{BW.ch=k+1;bwRender()}));B.append(G);return}
+  const C=chs[BW.ch-1]||[];$("bwpath").textContent="📖 "+vRef(book,BW.ch)+" — choisissez un verset";const G=el("div","bw-grid num"),P=el("div","bw-prev","Survolez un verset pour lire son texte ; cliquez pour le projeter.");
+  C.forEach((t,k)=>{if(!t)return;const b=bwBtn(G,String(k+1),()=>bwProj(d,book,k+1),"");b.onmouseenter=()=>{P.textContent=(k+1)+"  "+fixTxt(t)};b.onfocus=b.onmouseenter});
+  const all=document.createElement("button");all.type="button";all.className="p";all.style.cssText="margin-top:14px;width:100%";all.textContent="▶ Projeter tout le chapitre";all.onclick=()=>bwProj(d,book,1);B.append(G,P,all)}
+function bwProj(d,book,v){if(!okLose())return;const R0={book,bi:BW.bi,ch:BW.ch},G={id:BW.tr,d,C:(d.b[BW.bi]||[])[BW.ch-1]||[]};
+  try{localStorage.setItem("acc-btr",BW.tr)}catch(e){}$("btr").value=BW.tr;
+  autoProj();run(()=>bibSlides(R0,G,0,0),"📖 "+vRef(book,BW.ch));LAST={kind:"bib"};const k=slides.findIndex(s=>pnum(s)===v);if(k>0)go(k);saveState();bibClose();
+  msg("📖 "+vRef(book,BW.ch,v)+" à l’écran. ↑ ↓ : verset suivant / précédent. Menu ☰ › 📖 Bible pour en choisir un autre.")}
+$("bwback").onclick=()=>{if(BW.ch)BW.ch=0;else BW.bi=-1;bwRender()};$("bwx").onclick=bibClose;$("bopen").onclick=bibOpen;
+$("bwtr").onchange=()=>{BW.tr=$("bwtr").value;bwRender()};
+document.addEventListener("keydown",e=>{if($("bibw").hidden)return;if(e.target&&e.target.tagName==="SELECT")return;e.stopImmediatePropagation();if(e.key==="Escape"){e.preventDefault();if(BW.ch||BW.bi>=0)$("bwback").click();else bibClose()}},true);
 $("btr").onchange=()=>{if($("bbook").value.trim()&&$("bchap").value.trim())bibShow()};$("bshow").onclick=bibShow;$("bproj").onclick=bibProj;
 const LIVRES=["Genèse","Exode","Lévitique","Nombres","Deutéronome","Josué","Juges","Ruth","1 Samuel","2 Samuel","1 Rois","2 Rois","1 Chroniques","2 Chroniques","Esdras","Néhémie","Esther","Job","Psaumes","Proverbes","Ecclésiaste","Cantique des cantiques","Ésaïe","Jérémie","Lamentations","Ézéchiel","Daniel","Osée","Joël","Amos","Abdias","Jonas","Michée","Nahum","Habacuc","Sophonie","Aggée","Zacharie","Malachie",
   "Matthieu","Marc","Luc","Jean","Actes","Romains","1 Corinthiens","2 Corinthiens","Galates","Éphésiens","Philippiens","Colossiens","1 Thessaloniciens","2 Thessaloniciens","1 Timothée","2 Timothée","Tite","Philémon","Hébreux","Jacques","1 Pierre","2 Pierre","1 Jean","2 Jean","3 Jean","Jude","Apocalypse"];

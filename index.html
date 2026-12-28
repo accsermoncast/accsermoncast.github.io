@@ -338,7 +338,7 @@ body.r-membre .nav .rc-top{display:none!important}
 </head>
 <body class="locked">
 <div id="gobuf" hidden></div>
-<div id="projm" class="projm" hidden role="menu"><button id="pjwin" type="button">🪟 Fenêtre de projection<small>À glisser sur le vidéoprojecteur (2e écran)</small></button><button id="pjsalle" type="button">📺 Écran de salle<small>Cette fenêtre devient l’écran, pilotée par la télécommande</small></button></div>
+<div id="projm" class="projm" hidden role="menu"><button id="pjwin" type="button">📺 Écrans de la salle (HDMI)<small>La projection va seule sur l’écran HDMI, l’interface reste ici</small></button><button id="pjsalle" type="button">📺 Écran de salle<small>Cette fenêtre devient l’écran, pilotée par la télécommande</small></button></div>
 <div id="netst" hidden>📴 Hors ligne</div>
 <div id="salle" hidden title="Écran de la salle : Échap pour revenir à l’appli"><div id="sallein"></div></div>
 <div id="remote" hidden><div class="rcw">
@@ -469,7 +469,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <div class="opbar" id="opbar"><div class="opn"><small>Suivante</small><span id="opnext">—</span></div><div class="opc"><b id="opclock">--:--</b><small id="opel"></small></div></div>
 <div class="lieubar" id="lieubar" hidden><b>📍 Lieu de la prédication</b><input id="lieu" type="text" placeholder="ex. Jeffersonville, Indiana, USA" maxlength="80"><button id="lieuok">Enregistrer</button></div>
 <details class="edit"><summary>✏️ Modifier le texte de la diapositive</summary><textarea id="ed" rows="3"></textarea></details>
-<p class="hint">Projection : ouvrez l’écran avec « Projeter », glissez-le sur le vidéoprojecteur puis double-cliquez dedans. Flèches ← → ou Espace pour naviguer.</p>
+<p class="hint">Salle : câble HDMI branché et Windows + P sur « Étendre », puis « Projeter ▾ » → « Écrans de la salle ». Cliquez sur une diapo à gauche pour l’afficher ; ↑ ↓ (ou ← →, Espace) pour avancer ou reculer.</p>
 </main>
 </div>
 <div id="scrim"></div>
@@ -936,7 +936,7 @@ function cut0(){if(rb){dirty=false;slides=rb();if(cur>=slides.length)cur=Math.ma
 }
 function list(){
   const L=$("list");L.innerHTML="";
-  slides.forEach((s,i)=>{const d=document.createElement("div"),b=document.createElement("b"),t=document.createElement("span");b.textContent=(s.cover?"Titre":(s.lab||(i+1)))+(s.parts>1?" · "+s.part+"/"+s.parts:"");t.textContent=fixTxt(s.t).slice(0,160);d.append(b,t);d.onclick=()=>go(i);L.appendChild(d)});
+  slides.forEach((s,i)=>{const d=document.createElement("div"),b=document.createElement("b"),t=document.createElement("span");b.textContent=(s.cover?"Titre":(s.lab||(i+1)))+(s.parts>1?" · "+s.part+"/"+s.parts:"");t.textContent=fixTxt(s.t).slice(0,160);d.append(b,t);d.onclick=()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();go(i)};L.appendChild(d)});
 }
 /* ===== Coulisses (P) : la salle reste sur la diapo envoyée ; Entrée ou « Montrer à la salle » envoie la diapo d’ici ===== */
 var PREPA=false,FROZ=null,FROZI=-1;
@@ -1297,8 +1297,9 @@ $("fs").onclick=()=>fsToggle($("prev"));
 document.addEventListener("fullscreenchange",show);
 addEventListener("resize",show);
 $("proj").onclick=()=>{
-  if(pw&&!pw.closed){pw.focus();show();return}
-  pw=window.open("","projection","width=1000,height=600");
+  if(pw&&!pw.closed){placeHDMI(pw);show();return}
+  let H=null;try{H=JSON.parse(localStorage.getItem("acc-hdmi")||"null")}catch(e){}
+  pw=window.open("","projection",H?"popup,left="+H.l+",top="+H.t+",width="+H.w+",height="+H.h:"width=1000,height=600");
   if(!pw){msg("La fenêtre a été bloquée : autorisez les pop-ups pour ce site, ou utilisez « Plein écran ici ».");return}
   pw.document.open();
   pw.document.write('<!doctype html><html><head><meta charset="utf-8"><title>ACC SermonCast</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:wght@400;700&family=Noto+Serif:wght@400;600;700&family=Montserrat:wght@400;700&family=Oswald:wght@400;600&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}#s{width:100vw;height:100vh}</style></head><body><div id="s"></div></body></html>');
@@ -1306,13 +1307,32 @@ $("proj").onclick=()=>{
   pw.addEventListener("keydown",key);
   pw.addEventListener("resize",show);
   pw.document.addEventListener("dblclick",()=>fsToggle(pw.document.documentElement));
+  {const w=pw,once=()=>{if(!w.document.fullscreenElement)try{w.document.documentElement.requestFullscreen()}catch(e){}};w.document.addEventListener("click",once);w.addEventListener("keydown",once)}
+  placeHDMI(pw);
   pw.document.addEventListener("fullscreenchange",show);
   setTimeout(show,300);try{pw.document.fonts.ready.then(show)}catch(e){}
 };
+/* 28/12 : écrans de la salle (HDMI) — la fenêtre de projection va toute seule sur l’écran HDMI (Windows en mode « Étendre »),
+   l’interface reste sur l’écran de l’ordinateur. API « Window Management » de Chrome / Edge (autorisation demandée une fois). */
+var SD=null;
+function hdmiScreen(sd){const c=sd.currentScreen;return sd.screens.find(x=>x!==c&&!x.isPrimary)||sd.screens.find(x=>x!==c)||null}
+async function placeHDMI(w){
+  if(!("getScreenDetails" in window)){if(!(screen.isExtended))msg("📺 Pour les écrans de la salle : touches Windows + P, choisissez « Étendre », puis glissez la fenêtre de projection sur l’écran HDMI et double-cliquez dedans.");return false}
+  try{if(!SD){SD=await window.getScreenDetails();SD.addEventListener("screenschange",hdmiChange)}
+    const x=hdmiScreen(SD);
+    if(!x){msg("📺 Un seul écran détecté. Branchez le câble HDMI, puis touches Windows + P → « Étendre » (pas « Dupliquer »), et cliquez encore sur Projeter.");return false}
+    const b={l:x.availLeft,t:x.availTop,w:x.availWidth,h:x.availHeight};try{localStorage.setItem("acc-hdmi",JSON.stringify(b))}catch(e){}
+    if(!w||w.closed)return false;w.moveTo(b.l,b.t);w.resizeTo(b.w,b.h);
+    try{await w.document.documentElement.requestFullscreen({screen:x})}catch(e){}
+    setTimeout(show,200);msg("📺 Projection envoyée sur l’écran de la salle"+(x.label?" ("+x.label+")":"")+". Cliquez sur une diapo à gauche, ou utilisez ↑ ↓.");return true}
+  catch(e){msg("📺 Autorisez « Gestion des fenêtres » (icône à droite de la barre d’adresse) pour que la projection aille seule sur l’écran HDMI.");return false}}
+function hdmiChange(){if(!SD)return;const x=hdmiScreen(SD);
+  if(x&&!(pw&&!pw.closed))msg("📺 Écran HDMI détecté : cliquez sur « Projeter » pour l’afficher dans la salle.");
+  else if(x&&pw&&!pw.closed)placeHDMI(pw)}
 /* v13 : « Projeter ▾ » regroupe la fenêtre de projection et l’écran de salle */
 {const ouvrirFenetre=$("proj").onclick;
   $("proj").onclick=e=>{e.stopPropagation();const m=$("projm");if(!m.hidden){m.hidden=true;return}const r=$("proj").getBoundingClientRect();
-    $("pjsalle").firstChild.textContent=SALLE?"📺 Quitter l’écran de salle":"📺 Écran de salle";$("pjwin").firstChild.textContent=pw&&!pw.closed?"🪟 Afficher la fenêtre de projection":"🪟 Fenêtre de projection";
+    $("pjsalle").firstChild.textContent=SALLE?"📺 Quitter l’écran de salle":"📺 Écran de salle";$("pjwin").firstChild.textContent=pw&&!pw.closed?"📺 Replacer sur l’écran de la salle":"📺 Écrans de la salle (HDMI)";
     m.style.top=(r.bottom+6)+"px";m.style.right=Math.max(8,innerWidth-r.right)+"px";m.hidden=false};
   $("pjwin").onclick=()=>{$("projm").hidden=true;ouvrirFenetre()};
   $("pjsalle").onclick=()=>{$("projm").hidden=true;$("sallebtn").click()};

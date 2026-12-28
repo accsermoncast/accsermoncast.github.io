@@ -501,7 +501,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <button data-tab="te" type="button">📜 Écriture du jour</button>
 <button data-tab="tv" type="button">✝️ Versets lus</button>
 <button data-tab="tc" type="button">🎵 Cantiques du jour</button>
-<button data-tab="tb" type="button">📖 Bible</button>
+<button id="bibbtn" type="button">📖 Bible</button>
 <button data-tab="ts" type="button">🤝 Salutations</button>
 <button data-tab="tw" type="button" class="eq-only">⏳ Écran d’attente et de fin</button>
 <p class="nsec">📅 Suivre</p>
@@ -658,7 +658,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.innerHTML=""}}</script>
 <script>
 /* ===== VERSION DE L’APPLI : à changer ici seulement, à chaque nouvelle version ===== */
-const APP_VERSION="Version 1.0.0 · 06/12/2026";
+const APP_VERSION="Version 1.0.0 · 28/12/2026";
 /* ===== CONFIGURATION (à remplir après la création du projet Supabase) ===== */
 const CONFIG={
   SUPABASE_URL:"https://ncpndcqndabyykoyuzuj.supabase.co",
@@ -761,9 +761,9 @@ function paint(el,sl){
   const d=el.ownerDocument;let t=el._t;const text=sl.t||"";animCss(d);
   el.style.cssText="position:relative;container-type:size;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:4%;overflow:hidden;box-sizing:border-box";
   const dm=$("dim").value/100;
-  const bgv=blank?"#000":(S.img?`linear-gradient(rgba(0,0,0,${dm}),rgba(0,0,0,${dm})),url("${S.img}") center/cover no-repeat`:S.bg);el.style.background=blank?"#000":(S.img?"#000":S.bg);
+  const BLUE=!blank&&sl.bgc;const bgv=blank?"#000":BLUE?sl.bgc:(S.img?`linear-gradient(rgba(0,0,0,${dm}),rgba(0,0,0,${dm})),url("${S.img}") center/cover no-repeat`:S.bg);el.style.background=blank?"#000":BLUE?"#0a2f6b":(S.img?"#000":S.bg);
   if(!t){const k=d.createElement("div");el._bg=k;el.appendChild(k);t=d.createElement("div");el._t=t;el.appendChild(t);const b=d.createElement("div");el._l=b;el.appendChild(b);const g=d.createElement("img");g.src=ACCLOGO;g.alt="";el._g=g;el.appendChild(g);const f=d.createElement("div");f.textContent="FIN";el._f=f;el.appendChild(f);const dt=d.createElement("div");el._dt=dt;el.appendChild(dt)}
-  {const k=el._bg,live=$("bga").checked&&!blank,grad=!S.img&&/gradient/.test(S.bg);
+  {const k=el._bg,live=$("bga").checked&&!blank&&!BLUE,grad=!BLUE&&!S.img&&/gradient/.test(S.bg);
    k.style.cssText="position:absolute;inset:0;z-index:0;pointer-events:none;background:"+bgv+(grad?";background-size:220% 220%":"");k.classList.add("accA");
    const isDef=S.img===ACCBG;k.style.transformOrigin=isDef?"71% 13%":"50% 50%";const want=live&&S.img?(isDef?"accKB2 40s ease-in-out infinite alternate":"accKB 38s ease-in-out infinite alternate"):live&&grad?"accDrift 26s ease-in-out infinite":"none";if(k._an!==want+bgv.length){k._an=want+bgv.length;k.style.animation=want}else k.style.animation=want}
   const lg=!blank&&$("logo").checked;const H0=el.clientHeight||1,LH=Math.round(H0*.20);el._g.style.cssText="position:absolute;top:"+Math.round(H0*.03)+"px;right:"+Math.round(H0*.03)+"px;height:"+LH+"px;width:"+LH+"px;z-index:2;pointer-events:none;border-radius:50%;filter:drop-shadow(0 "+Math.round(H0*.006)+"px "+Math.round(H0*.02)+"px rgba(0,0,0,.4));display:"+(lg?"block":"none");
@@ -1336,9 +1336,12 @@ document.addEventListener("fullscreenchange",show);
 addEventListener("resize",show);
 $("proj").onclick=()=>{
   if(pw&&!pw.closed){placeHDMI(pw);show();return}
-  let H=null;try{H=JSON.parse(localStorage.getItem("acc-hdmi")||"null")}catch(e){}
-  pw=window.open("","projection",H?"popup,fullscreen,left="+H.l+",top="+H.t+",width="+H.w+",height="+H.h:"width=1000,height=600");
+  pw=window.open("","projection",projFeat());
   if(!pw){msg("La fenêtre a été bloquée : autorisez les pop-ups pour ce site, ou utilisez « Plein écran ici ».");return}
+  initPW()};
+function projFeat(){let H=null;try{H=JSON.parse(localStorage.getItem("acc-hdmi")||"null")}catch(e){}return H?"popup,fullscreen,left="+H.l+",top="+H.t+",width="+H.w+",height="+H.h:"width=1000,height=600"}
+function bwRoom(w){if(!w||w.closed)return;pw=w;initPW()}   /* fenêtre de salle ouverte depuis la fenêtre Bible */
+function initPW(){
   pw.document.open();
   pw.document.write('<!doctype html><html><head><meta charset="utf-8"><title>ACC SermonCast</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:wght@400;700&family=Noto+Serif:wght@400;600;700&family=Montserrat:wght@400;700&family=Oswald:wght@400;600&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}#s{width:100vw;height:100vh}</style></head><body><div id="s"></div></body></html>');
   pw.document.close();
@@ -1349,7 +1352,7 @@ $("proj").onclick=()=>{
   placeHDMI(pw).then(()=>{try{window.focus()}catch(e){}});
   pw.document.addEventListener("fullscreenchange",show);
   setTimeout(show,300);try{pw.document.fonts.ready.then(show)}catch(e){}
-};
+}
 /* 28/12 : écrans de la salle (HDMI) — la fenêtre de projection va toute seule sur l’écran HDMI (Windows en mode « Étendre »),
    l’interface reste sur l’écran de l’ordinateur. API « Window Management » de Chrome / Edge (autorisation demandée une fois). */
 var SD=null,AUTOWARN=0;
@@ -1765,6 +1768,59 @@ function bwProj(d,book,v){if(!okLose())return;const R0={book,bi:BW.bi,ch:BW.ch},
   try{localStorage.setItem("acc-btr",BW.tr)}catch(e){}$("btr").value=BW.tr;
   autoProj();run(()=>bibSlides(R0,G,0,0),"📖 "+vRef(book,BW.ch));LAST={kind:"bib"};const k=slides.findIndex(s=>pnum(s)===v);if(k>0)go(k);saveState();bibClose();
   msg("📖 "+vRef(book,BW.ch,v)+" à l’écran. ↑ ↓ : verset suivant / précédent. Menu ☰ › 📖 Bible pour en choisir un autre.")}
+/* ===== 28/12 (3) : fenêtre Bible séparée — version, livres en petits carrés, à droite tout le texte du livre ;
+   double-clic sur un verset = projeté dans la salle sur fond bleu (la fenêtre Bible reste ouverte) ===== */
+var BWIN=null,BWS={tr:"lsg",bi:-1,c:0,v:0};const BIBBLEU="linear-gradient(160deg,#0d47a1 0%,#1259b8 50%,#0a2f6b 100%)";
+function bibWin(){menu(false);if(BWIN&&!BWIN.closed){BWIN.focus();return}
+  const L=Math.max(0,(window.screenX||0)+40),T=Math.max(0,(window.screenY||0)+40);
+  BWIN=window.open("","bible","popup,left="+L+",top="+T+",width="+Math.min(1300,(screen.availWidth||1300)-80)+",height="+Math.min(860,(screen.availHeight||860)-80));
+  if(!BWIN){msg("La fenêtre Bible a été bloquée : autorisez les fenêtres pop-up pour ce site (icône à droite de la barre d’adresse).");return}
+  try{BWS.tr=localStorage.getItem("acc-btr")||"lsg"}catch(e){}
+  const d=BWIN.document;d.open();d.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Bible — ACC SermonCast</title><style>'+
+   '*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:"Plus Jakarta Sans",system-ui,Segoe UI,sans-serif;background:#eef2fb;color:#14213d}'+
+   '#top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0d47a1;color:#fff}#top b{font-size:18px}#top select{font:inherit;font-size:15px;padding:6px 10px;border-radius:8px;border:0}#top span{flex:1;opacity:.9;font-size:13px;text-align:right}'+
+   '#main{display:flex;gap:14px;padding:14px;height:calc(100% - 54px)}'+
+   '#books{flex:0 0 46%;overflow:auto;background:#fff;border:2px solid #c9d6f2;border-radius:14px;padding:12px}'+
+   '.sec{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0d47a1;margin:6px 2px 8px}'+
+   '.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-bottom:12px}'+
+   '.grid button{font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:4px;border-radius:9px;border:1px solid #c9d6f2;background:#f5f8ff;color:#14213d;cursor:pointer}'+
+   '.grid button:hover{border-color:#0d47a1}.grid button.on{background:#0d47a1;color:#fff;border-color:#0d47a1}'+
+   '#txt{flex:1;display:flex;flex-direction:column;background:#fff;border:2px solid #c9d6f2;border-radius:14px;min-width:0}'+
+   '#th{padding:10px 14px;border-bottom:1px solid #dbe3f5}#th h2{margin:0 0 6px;font-size:20px}#chips{display:flex;flex-wrap:wrap;gap:4px}'+
+   '#chips button{font:inherit;font-size:12px;font-weight:700;min-width:32px;padding:3px 6px;border-radius:6px;border:1px solid #c9d6f2;background:#f5f8ff;cursor:pointer}'+
+   '#vs{flex:1;overflow:auto;padding:6px 14px 30px}#vs h3{position:sticky;top:0;background:#fff;margin:0;padding:10px 0 6px;color:#0d47a1;font-size:15px;border-bottom:1px solid #eef2fb}'+
+   '.v{padding:6px 8px;border-radius:8px;line-height:1.45;cursor:pointer;user-select:none}.v:hover{background:#eef4ff}.v.sel{background:#dce8ff}.v.on{background:#0d47a1;color:#fff}.v b{color:#0d47a1;margin-right:6px}.v.on b{color:#ffd54f}'+
+   '#hint{color:#5b6b8f;padding:30px;text-align:center;line-height:1.5}'+
+   '</style></head><body><div id="top"><b>📖 Bible</b><select id="tr"></select><span>Double-cliquez sur une écriture pour la projeter · ↑ ↓ : verset suivant / précédent</span></div>'+
+   '<div id="main"><div id="books"></div><div id="txt"><div id="th"><h2 id="bt">Choisissez un livre</h2><div id="chips"></div></div><div id="vs"><p id="hint">Choisissez la version en haut, puis un livre à gauche.<br>Toutes les écritures du livre s’affichent ici.</p></div></div></div>'+
+   '<scr'+'ipt>'+
+   'document.addEventListener("dblclick",function(e){var v=e.target.closest(".v");if(!v)return;var o=window.opener;if(!o||o.closed){alert("Rouvrez la Bible depuis SermonCast.");return}'+
+   'try{if(!o.projecting()&&o.screen.isExtended){var w=window.open("","projection",o.projFeat());if(w)o.bwRoom(w)}}catch(x){}'+
+   'o.bwPick(+v.dataset.c,+v.dataset.v);try{window.focus()}catch(x){}});'+
+   'document.addEventListener("click",function(e){var v=e.target.closest(".v");if(!v)return;var s=document.querySelector(".v.sel");if(s)s.classList.remove("sel");v.classList.add("sel")});'+
+   'document.addEventListener("keydown",function(e){var o=window.opener;if(!o||o.closed)return;var k=e.key;'+
+   'if(k==="ArrowDown"||k==="ArrowRight"||k==="PageDown"){e.preventDefault();o.bwStep(1)}else if(k==="ArrowUp"||k==="ArrowLeft"||k==="PageUp"){e.preventDefault();o.bwStep(-1)}else if(k==="b"||k==="B"){o.bwStep(0)}});'+
+   '</scr'+'ipt></body></html>');d.close();
+  const S0=d.getElementById("tr");BIBLES.forEach(([id,n])=>{const o=d.createElement("option");o.value=id;o.textContent=n;S0.append(o)});S0.value=BWS.tr;
+  S0.onchange=()=>{BWS.tr=S0.value;try{localStorage.setItem("acc-btr",BWS.tr)}catch(e){}if(BWS.bi>=0)bwBook(BWS.bi)};
+  const B=d.getElementById("books");[["Ancien Testament",0,39],["Nouveau Testament",39,66]].forEach(([n,a,z])=>{const h=d.createElement("div");h.className="sec";h.textContent=n;const G=d.createElement("div");G.className="grid";
+    LIVRES.slice(a,z).forEach((Lv,k)=>{const b=d.createElement("button");b.type="button";b.textContent=ABR[Lv]||Lv;b.title=Lv;b.dataset.bi=a+k;b.onclick=()=>bwBook(a+k);G.append(b)});B.append(h,G)});
+  if(BWS.bi>=0)bwBook(BWS.bi)}
+async function bwBook(bi){if(!BWIN||BWIN.closed)return;const d=BWIN.document,V=d.getElementById("vs");BWS.bi=bi;
+  d.querySelectorAll("#books button").forEach(b=>b.classList.toggle("on",+b.dataset.bi===bi));d.getElementById("bt").textContent=LIVRES[bi]+" — chargement…";V.innerHTML="";d.getElementById("chips").innerHTML="";
+  let D;try{D=await bibLoad(BWS.tr)}catch(e){d.getElementById("bt").textContent=LIVRES[bi];V.innerHTML='<p id="hint">⚠️ La Bible n’est pas encore installée sur le site (dossier « bible »), ou pas d’Internet.</p>';return}
+  if(BWS.bi!==bi)return;const chs=D.b[bi]||[],F=d.createDocumentFragment(),C=d.getElementById("chips");d.getElementById("bt").textContent=LIVRES[bi]+" — "+D.n;
+  chs.forEach((vv,ci)=>{const h=d.createElement("h3");h.id="c"+(ci+1);h.textContent=(LIVRES[bi]==="Psaumes"?"Psaume ":"Chapitre ")+(ci+1);F.append(h);
+    const cb=d.createElement("button");cb.type="button";cb.textContent=ci+1;cb.onclick=()=>{const t=d.getElementById("c"+(ci+1));if(t)V.scrollTop=t.offsetTop-V.offsetTop};C.append(cb);
+    vv.forEach((t,vi)=>{if(!t)return;const x=d.createElement("div");x.className="v";x.dataset.c=ci+1;x.dataset.v=vi+1;x.title="Double-cliquez pour projeter";const b=d.createElement("b");b.textContent=vi+1;x.append(b,d.createTextNode(fixTxt(t)));F.append(x)})});
+  V.append(F);V.scrollTop=0;bwMark()}
+function bwPick(c,v){if(BWS.bi<0)return;const D=BIB[BWS.tr];if(!D)return;BWS.c=c;BWS.v=v;const book=LIVRES[BWS.bi],R0={book,bi:BWS.bi,ch:c},G={id:BWS.tr,d:D,C:(D.b[BWS.bi]||[])[c-1]||[]};
+  if(PREPA)prepa(false);if(LECT.on)lectStop();
+  run(()=>bibSlides(R0,G,0,0).map(s=>Object.assign(s,{bgc:BIBBLEU})),"📖 "+vRef(book,c));LAST={kind:"bib"};const k=slides.findIndex(s=>pnum(s)===v);if(k>0)go(k);else show();saveState();bwMark()}
+function bwStep(n){if(!slides.length)return;if(n===0){blank=!blank;show();return}go(cur+n);const s=slides[cur];if(s&&s.bib){const m=/:(\d+)/.exec(s.bib);if(m)BWS.v=+m[1]}bwMark()}
+function bwMark(){if(!BWIN||BWIN.closed)return;const d=BWIN.document;d.querySelectorAll(".v.on").forEach(x=>x.classList.remove("on"));
+  const s=slides[cur];if(!s||!s.bib||BWS.bi<0||!BWS.c)return;const m=/:(\d+)/.exec(s.bib);const x=d.querySelector('.v[data-c="'+BWS.c+'"][data-v="'+(m?m[1]:BWS.v)+'"]');if(x){x.classList.add("on");x.scrollIntoView({block:"nearest"})}}
+$("bibbtn").onclick=bibWin;
 $("bwback").onclick=()=>{if(BW.ch)BW.ch=0;else BW.bi=-1;bwRender()};$("bwx").onclick=bibClose;$("bopen").onclick=bibOpen;
 $("bwtr").onchange=()=>{BW.tr=$("bwtr").value;bwRender()};
 document.addEventListener("keydown",e=>{if($("bibw").hidden)return;if(e.target&&e.target.tagName==="SELECT")return;e.stopImmediatePropagation();if(e.key==="Escape"){e.preventDefault();if(BW.ch||BW.bi>=0)$("bwback").click();else bibClose()}},true);

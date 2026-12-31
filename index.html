@@ -658,7 +658,7 @@ body.r-membre .nav .rc-top{display:none!important}
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.innerHTML=""}}</script>
 <script>
 /* ===== VERSION DE L’APPLI : à changer ici seulement, à chaque nouvelle version ===== */
-const APP_VERSION="Version 1.0.0 · 28/12/2026 (c)";
+const APP_VERSION="Version 1.0.0 · 31/12/2026";
 /* ===== CONFIGURATION (à remplir après la création du projet Supabase) ===== */
 const CONFIG={
   SUPABASE_URL:"https://ncpndcqndabyykoyuzuj.supabase.co",
@@ -753,7 +753,7 @@ function fixTxt(x){x=String(x==null?"":x);if(!x)return x;const k=FIXC.get(x);if(
   s=s.normalize("NFC")                                    // accents séparés (e + ´) réunis en une lettre
    .replace(/[\uFB00-\uFB06\u0132\u0133]/g,c=>LIGS[c]||c)  // ligatures fi, fl…
    .replace(/[\uE000-\uF8FF]/g,c=>PUA[c]||"")              // symboles des polices Symbol/Wingdings
-   .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200D\u2060\uFEFF\uFFFC]/g,"") // caractères invisibles
+   .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200D\u2060\uFEFF\uFFFC\uFFFD]/g,"") // caractères invisibles et « � »
    .replace(/[\u202F\u2007]/g,"\u00A0")             // espaces fines → espace insécable (présente dans toutes les polices)
    .replace(/\uFFFD/g,"");                               // caractère illisible « � »
   if(FIXC.size>5000)FIXC.clear();FIXC.set(x,s);return s}
@@ -1208,7 +1208,8 @@ async function loadPdf(f,meta){
   let ww=null,task=null;
   try{
     const data=await f.arrayBuffer();try{ww=WKURL?new Worker(WKURL):null}catch(e){ww=null}
-    task=pdfjsLib.getDocument(ww?{data,isEvalSupported:false,worker:new pdfjsLib.PDFWorker({port:ww})}:{data,isEvalSupported:false});
+    const PJ="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/",o0={data,isEvalSupported:false,cMapUrl:PJ+"cmaps/",cMapPacked:true,standardFontDataUrl:PJ+"standard_fonts/",useSystemFonts:false};   /* 31/12 : tables de caractères des polices (sinon « #@… » sur certains PDF) */
+    task=pdfjsLib.getDocument(ww?Object.assign(o0,{worker:new pdfjsLib.PDFWorker({port:ww})}):o0);
     const pdf=await task.promise;
     rb=null;pages=[];
     for(let i=1;i<=pdf.numPages;i++){
@@ -1780,9 +1781,12 @@ function bwProj(d,book,v){if(!okLose())return;const R0={book,bi:BW.bi,ch:BW.ch},
 /* ===== 28/12 (3) : fenêtre Bible séparée — version, livres en petits carrés, à droite tout le texte du livre ;
    double-clic sur un verset = projeté dans la salle sur fond bleu (la fenêtre Bible reste ouverte) ===== */
 var BWIN=null,BWS={tr:"lsg",bi:-1,c:0,v:0};const BIBBLEU="linear-gradient(160deg,#0d47a1 0%,#1259b8 50%,#0a2f6b 100%)";
-function bibWin(){menu(false);if(BWIN&&!BWIN.closed){BWIN.focus();return}
+function bibMobile(){try{return matchMedia("(pointer:coarse)").matches||innerWidth<900}catch(e){return innerWidth<900}}
+function bibClose2(){const o=$("bibo");if(o){o.remove();BWIN=null;return}try{if(BWIN&&!BWIN.closed)BWIN.close()}catch(e){}BWIN=null}
+function bibWin(){menu(false);BWS.bg="bleu";if(BWIN&&!BWIN.closed&&!$("bibo")){BWIN.focus();return}if($("bibo"))bibClose2();
   const L=Math.max(0,(window.screenX||0)+40),T=Math.max(0,(window.screenY||0)+40);
-  BWIN=window.open("","bible","popup,left="+L+",top="+T+",width="+Math.min(1300,(screen.availWidth||1300)-80)+",height="+Math.min(860,(screen.availHeight||860)-80));
+  if(bibMobile()){const o=document.createElement("div");o.id="bibo";o.style.cssText="position:fixed;inset:0;z-index:500;background:#eef2fb";const f=document.createElement("iframe");f.title="Bible";f.style.cssText="border:0;width:100%;height:100%;display:block";o.append(f);document.body.append(o);BWIN=f.contentWindow}
+  else BWIN=window.open("","bible","popup,left="+L+",top="+T+",width="+Math.min(1300,(screen.availWidth||1300)-80)+",height="+Math.min(860,(screen.availHeight||860)-80));
   if(!BWIN){msg("La fenêtre Bible a été bloquée : autorisez les fenêtres pop-up pour ce site (icône à droite de la barre d’adresse).");return}
   try{BWS.tr=localStorage.getItem("acc-btr")||"lsg"}catch(e){}
   const d=BWIN.document;d.open();d.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Bible — ACC SermonCast</title><style>'+
@@ -1800,23 +1804,26 @@ function bibWin(){menu(false);if(BWIN&&!BWIN.closed){BWIN.focus();return}
    '#chips button{font:inherit;font-size:12px;font-weight:700;min-width:32px;padding:3px 6px;border-radius:6px;border:1px solid #c9d6f2;background:#f5f8ff;cursor:pointer}'+
    '#vs{flex:1;overflow:auto;padding:6px 14px 30px}#vs h3{position:sticky;top:0;background:#fff;margin:0;padding:10px 0 6px;color:#0d47a1;font-size:15px;border-bottom:1px solid #eef2fb}'+
    '.v{padding:6px 8px;border-radius:8px;line-height:1.45;cursor:pointer;user-select:none}.v:hover{background:#eef4ff}.v.sel{background:#dce8ff}.v.on{background:#0d47a1;color:#fff}.v b{color:#0d47a1;margin-right:6px}.v.on b{color:#ffd54f}'+
-   '#hint{color:#5b6b8f;padding:30px;text-align:center;line-height:1.5}'+
-   '</style></head><body><div id="top"><b>📖 Bible</b><select id="tr"></select><input id="q" type="search" placeholder="Rechercher : Marc 1:2, Jn 3 16, ou des mots…" autocomplete="off"><button id="back" type="button" title="La salle revient à la prédication">↩ Prédication</button></div>'+
+   '#hint{color:#5b6b8f;padding:30px;text-align:center;line-height:1.5}#close{background:#fff!important}'+
+   '@media (max-width:820px){#top{flex-wrap:wrap;gap:8px;padding:8px 10px}#top b{font-size:16px}#top input{flex-basis:100%;order:5}#main{flex-direction:column;height:auto;padding:8px;gap:8px}#books{flex:none;max-height:42vh}#txt{min-height:70vh}#vs{max-height:75vh}.grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}}'+
+   '.v,button{touch-action:manipulation}'+
+   '</style></head><body><div id="top"><b>📖 Bible</b><select id="tr"></select><input id="q" type="search" placeholder="Rechercher : Marc 1:2, Jn 3 16, ou des mots…" autocomplete="off"><select id="fond" title="Fond de la salle pour la Bible"><option value="bleu">🟦 Fond bleu</option><option value="app">🖼️ Fond de l’appli</option><option value="noir">⬛ Noir</option><option value="bordeaux">🟥 Bordeaux</option><option value="vert">🟩 Vert</option><option value="violet">🟪 Violet</option></select><button id="back" type="button" title="La salle revient à la prédication">↩ Prédication</button><button id="close" type="button" title="Fermer la Bible et revenir à l’accueil">✕ Fermer</button></div>'+
    '<div id="main"><div id="books"></div><div id="txt"><div id="th"><h2 id="bt">Choisissez un livre</h2><div id="chips"></div></div><div id="vs"><p id="hint">Choisissez la version en haut, puis un livre à gauche, ou tapez une référence dans la barre de recherche.<br>Toutes les écritures du livre s’affichent ici.</p></div><div id="foot">Double-clic sur une écriture : projetée dans la salle (la prédication reste chargée) · ↑ ↓ : verset suivant / précédent · Échap : retour à la prédication</div></div></div>'+
    '<scr'+'ipt>'+
-   'document.addEventListener("dblclick",function(e){var v=e.target.closest(".v");if(!v)return;var o=window.opener;if(!o||o.closed){alert("Rouvrez la Bible depuis SermonCast.");return}'+
+   'document.addEventListener("dblclick",function(e){var v=e.target.closest(".v");if(!v)return;var o=window.opener||(window.parent!==window?window.parent:null);if(!o||o.closed){alert("Rouvrez la Bible depuis SermonCast.");return}'+
    'try{if(!o.projecting()&&o.screen.isExtended){var w=window.open("","projection",o.projFeat());if(w)o.bwRoom(w)}}catch(x){}'+
    'o.bwPick(+v.dataset.b,+v.dataset.c,+v.dataset.v);'+
    'try{var r=o.roomWin();if(r&&!r.document.fullscreenElement)r.postMessage({acc:"fs"},{targetOrigin:o.location.origin,delegate:"fullscreen"})}catch(x){}try{window.focus()}catch(x){}});'+
-   'document.addEventListener("click",function(){var o=window.opener;if(!o||o.closed)return;try{var r=o.roomWin();if(r&&!r.document.fullscreenElement)r.postMessage({acc:"fs"},{targetOrigin:o.location.origin,delegate:"fullscreen"})}catch(x){}});'+
+   'document.addEventListener("click",function(){var o=window.opener||(window.parent!==window?window.parent:null);if(!o||o.closed)return;try{var r=o.roomWin();if(r&&!r.document.fullscreenElement)r.postMessage({acc:"fs"},{targetOrigin:o.location.origin,delegate:"fullscreen"})}catch(x){}});'+
    'document.addEventListener("click",function(e){var v=e.target.closest(".v");if(!v)return;var s=document.querySelector(".v.sel");if(s)s.classList.remove("sel");v.classList.add("sel")});'+
-   'document.addEventListener("keydown",function(e){var o=window.opener;if(!o||o.closed)return;var k=e.key;if(e.target&&e.target.id==="q"){if(k==="Enter"){e.preventDefault();o.bwSearch(e.target.value)}if(k==="Escape")e.target.value="";return}if(k==="Escape"){o.bwBack();return}'+
+   'document.addEventListener("keydown",function(e){var o=window.opener||(window.parent!==window?window.parent:null);if(!o||o.closed)return;var k=e.key;if(e.target&&e.target.id==="q"){if(k==="Enter"){e.preventDefault();o.bwSearch(e.target.value)}if(k==="Escape")e.target.value="";return}if(k==="Escape"){o.bwBack();return}'+
    'if(k==="ArrowDown"||k==="ArrowRight"||k==="PageDown"){e.preventDefault();o.bwStep(1)}else if(k==="ArrowUp"||k==="ArrowLeft"||k==="PageUp"){e.preventDefault();o.bwStep(-1)}else if(k==="b"||k==="B"){o.bwStep(0)}});'+
    '</scr'+'ipt></body></html>');d.close();
   const S0=d.getElementById("tr");BIBLES.forEach(([id,n])=>{const o=d.createElement("option");o.value=id;o.textContent=n;S0.append(o)});S0.value=BWS.tr;
   S0.onchange=()=>{BWS.tr=S0.value;try{localStorage.setItem("acc-btr",BWS.tr)}catch(e){}if(BWS.bi>=0)bwBook(BWS.bi)};
   {const q=d.getElementById("q");let t=0;q.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{if(bwParse(q.value))bwSearch(q.value)},450)});setTimeout(()=>q.focus(),100)}
-  d.getElementById("back").onclick=bwBack;
+  d.getElementById("back").onclick=bwBack;d.getElementById("close").onclick=bibClose2;
+  {const F0=d.getElementById("fond");F0.value=BWS.bg="bleu";F0.onchange=()=>{BWS.bg=F0.value;if(BIBV)bwPick(BWS.vb,BWS.c,BWS.v)}}
   const B=d.getElementById("books");[["Ancien Testament",0,39],["Nouveau Testament",39,66]].forEach(([n,a,z])=>{const h=d.createElement("div");h.className="sec";h.textContent=n;const G=d.createElement("div");G.className="grid";
     LIVRES.slice(a,z).forEach((Lv,k)=>{const b=d.createElement("button");b.type="button";b.textContent=ABR[Lv]||Lv;b.title=Lv;b.dataset.bi=a+k;b.onclick=()=>bwBook(a+k);G.append(b)});B.append(h,G)});
   if(BWS.bi>=0)bwBook(BWS.bi)}
@@ -1829,7 +1836,8 @@ async function bwBook(bi){if(!BWIN||BWIN.closed)return;const d=BWIN.document,V=d
     vv.forEach((t,vi)=>{if(!t)return;const x=d.createElement("div");x.className="v";x.dataset.b=bi;x.dataset.c=ci+1;x.dataset.v=vi+1;x.title="Double-cliquez pour projeter";const b=d.createElement("b");b.textContent=vi+1;x.append(b,d.createTextNode(fixTxt(t)));F.append(x)})});
   V.append(F);V.scrollTop=0;bwMark();return true}
 function bwVerse(b,c,v){const D=BIB[BWS.tr];if(!D)return null;const t=((D.b[b]||[])[c-1]||[])[v-1];if(!t)return null;const ref=vRef(LIVRES[b],c,v),T=BIBLES.find(x=>x[0]===BWS.tr)||["","",""];
-  return{t,bgc:BIBBLEU,bibRef:1,bib:ref+" ("+T[2]+")",lab:"",part:1,parts:1,src:{id:"bib-"+BWS.tr+"-"+b+"-"+c,title:ref,code:T[2]}}}
+  const FD={bleu:BIBBLEU,noir:"#000",bordeaux:"linear-gradient(160deg,#6d1027,#8e1b3a 50%,#4a0a1b)",vert:"linear-gradient(160deg,#0f5132,#17784a 50%,#0a3a24)",violet:"linear-gradient(160deg,#3b1d7a,#5b2fb0 50%,#26104f)"};
+  return{t,bgc:BWS.bg==="app"?"":(FD[BWS.bg]||BIBBLEU),bibRef:1,bib:ref+" ("+T[2]+")",lab:"",part:1,parts:1,src:{id:"bib-"+BWS.tr+"-"+b+"-"+c,title:ref,code:T[2]}}}
 function bwPick(b,c,v){const s=bwVerse(b,c,v);if(!s)return;BWS.vb=b;BWS.c=c;BWS.v=v;if(PREPA)prepa(false);if(LECT.on&&!LECT.paused)lectPause();
   BIBV=s;blank=false;show();rcState(true);msg("📖 "+vRef(LIVRES[b],c,v)+" à l’écran de la salle. La prédication reste prête : cliquez une diapo (ou ↑ ↓) pour y revenir.");
   try{if(projecting()&&enDirect()&&!isMembre())queueRec("txt-bib@"+norm(s.bib).replace(/[^a-z0-9]+/g,""),s.bib,"","verset",cur)}catch(e){}bwMark()}
